@@ -1,6 +1,6 @@
 // Loads the built benchmark module in Node and checks the harness contract.
 import assert from 'node:assert/strict';
-import create_bench from '../site/wasm/lrucache_bench.js';
+import create_bench from '../site/wasm/lrucache/lrucache_bench.js';
 
 const m = await create_bench();
 const run = m.cwrap('bench_run', 'number', ['number', 'number', 'number', 'number', 'number', 'number']);

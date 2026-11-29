@@ -21,13 +21,19 @@ if (Test-Path libs) {
 $out = "site/wasm"
 New-Item -ItemType Directory -Force $out | Out-Null
 
-foreach ($src in Get-ChildItem wasm -Filter *.cpp) {
+# Keeps the folder layout: wasm/lrucache/lrucache.cpp -> site/wasm/lrucache/lrucache.js
+$wasmRoot = (Resolve-Path wasm).Path
+foreach ($src in Get-ChildItem wasm -Filter *.cpp -Recurse | Sort-Object FullName) {
     $name = $src.BaseName
-    Write-Host "building $name"
+    $rel = $src.FullName.Substring($wasmRoot.Length).TrimStart('\', '/') -replace '\\', '/'
+    $relDir = [System.IO.Path]::GetDirectoryName($rel) -replace '\\', '/'
+    $dest = if ($relDir) { "$out/$relDir" } else { $out }
+    New-Item -ItemType Directory -Force $dest | Out-Null
+    Write-Host "building $rel"
     # Modules named *_verify inject exceptions, so they need C++ exceptions enabled.
     $extra = @()
     if ($name -like '*_verify') { $extra += '-fwasm-exceptions' }
-    emcc "wasm/$($src.Name)" -o "$out/$name.js" `
+    emcc "wasm/$rel" -o "$dest/$name.js" `
         -std=c++23 -O2 -Wall -Wextra `
         $inc $extra `
         "-sMODULARIZE=1" "-sEXPORT_ES6=1" "-sWASM_BIGINT=1" `

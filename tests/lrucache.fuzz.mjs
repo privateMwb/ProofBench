@@ -100,7 +100,7 @@ export function runDifferential(api, { ops = 10000, seed = 12345 } = {}) {
 
 // Run against the real WASM module when executed directly.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { default: create_lrucache } = await import('../site/wasm/lrucache.js');
+  const { default: create_lrucache } = await import('../site/wasm/lrucache/lrucache.js');
   const m = await create_lrucache();
   const w = (name, ret, args) => m.cwrap(name, ret, args);
   const api = {

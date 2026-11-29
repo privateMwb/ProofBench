@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Builds every wasm/*.cpp into site/wasm/<name>.js + <name>.wasm
+# Builds every .cpp under wasm/ into site/wasm/, keeping the folder layout:
+#   wasm/hello.cpp               -> site/wasm/hello.js + hello.wasm
+#   wasm/lrucache/lrucache.cpp   -> site/wasm/lrucache/lrucache.js + lrucache.wasm
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,13 +20,17 @@ done
 OUT=site/wasm
 mkdir -p "$OUT"
 
-for src in wasm/*.cpp; do
+while IFS= read -r src; do
   name="$(basename "$src" .cpp)"
-  echo "building $name"
+  rel="$(dirname "${src#wasm/}")"   # "." for files directly under wasm/
+  dest="$OUT"
+  [ "$rel" = "." ] || dest="$OUT/$rel"
+  mkdir -p "$dest"
+  echo "building ${src#wasm/}"
   # Modules named *_verify inject exceptions, so they need C++ exceptions enabled.
   EXTRA=()
   case "$name" in *_verify) EXTRA+=(-fwasm-exceptions) ;; esac
-  emcc "$src" -o "$OUT/$name.js" \
+  emcc "$src" -o "$dest/$name.js" \
     -std=c++23 -O2 -Wall -Wextra \
     ${INC[@]+"${INC[@]}"} ${EXTRA[@]+"${EXTRA[@]}"} \
     -sMODULARIZE=1 -sEXPORT_ES6=1 -sWASM_BIGINT=1 \
@@ -32,5 +38,5 @@ for src in wasm/*.cpp; do
     -sENVIRONMENT=web,worker,node \
     -sEXPORTED_RUNTIME_METHODS=ccall,cwrap \
     -sALLOW_MEMORY_GROWTH=1
-done
+done < <(find wasm -name '*.cpp' | LC_ALL=C sort)
 echo "done -> $OUT"

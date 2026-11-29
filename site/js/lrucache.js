@@ -207,7 +207,7 @@ function wire() {
 (async () => {
   wire();
   try {
-    w = await WasmWorker.create({ moduleUrl: new URL('../wasm/lrucache.js', import.meta.url), sigs: SIGS });
+    w = await WasmWorker.create({ moduleUrl: new URL('../wasm/lrucache/lrucache.js', import.meta.url), sigs: SIGS });
     await createCache(4);
     await refresh();
     $('status').textContent = 'WebAssembly loaded.';
