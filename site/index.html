@@ -2,19 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ProofBench</title>
   <meta name="description" content="C++ libraries that run, benchmark and verify their own claims in your browser.">
+  <meta name="theme-color" content="#0b0a11" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5fb" media="(prefers-color-scheme: light)">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/style.css">
 </head>
-<body>
+<body class="page-home">
   <header class="site"><a href="./">ProofBench</a><span class="badge">C++ → WebAssembly</span></header>
   <main>
-    <h1>Libraries that prove their own claims</h1>
-    <p class="lead">Every library runs live in your browser. Try it, benchmark it, and check the claims in its README.</p>
+    <section class="hero">
+      <h1>Libraries that prove their own claims</h1>
+      <p class="lead">Every library runs live in your browser. Try it, benchmark it, and check the claims in its README.</p>
+    </section>
     <div id="libs" class="grid"></div>
   </main>
   <footer>Benchmarks run as WebAssembly in your browser, so they are not native speeds.</footer>
   <script type="module" src="./js/home.js"></script>
+  <script type="module" src="./js/pwa.js"></script>
 </body>
 </html>

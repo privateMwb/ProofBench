@@ -2,18 +2,30 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a11" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5fb" media="(prefers-color-scheme: light)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
   <title>LRUCache · ProofBench</title>
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-  <header class="site"><a href="../">← ProofBench</a><span class="badge live">live</span></header>
+  <header class="site"><a class="back" href="../">← ProofBench</a><span class="badge live">live</span></header>
   <main>
-    <h1>LRUCache</h1>
+    <h1 class="grad">LRUCache</h1>
     <p class="lead">A fixed-capacity LRU cache with O(1) get, put and erase. Running here as WebAssembly, in a Web Worker.</p>
     <p id="status" class="note" role="status">Loading WebAssembly…</p>
     <p id="error" class="error" role="alert"></p>
 
+
+    <div class="tabs" role="tablist" aria-label="LRUCache sections">
+      <button class="tab" role="tab" id="tab-try" aria-controls="pane-try" aria-selected="true" data-tab="try"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Try</button>
+      <button class="tab" role="tab" id="tab-bench" aria-controls="pane-bench" aria-selected="false" data-tab="bench" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Benchmark</button>
+      <button class="tab" role="tab" id="tab-verify" aria-controls="pane-verify" aria-selected="false" data-tab="verify" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Verify</button>
+    </div>
+
+    <div class="pane" id="pane-try" role="tabpanel" aria-labelledby="tab-try">
     <section class="panel" aria-labelledby="try">
       <h2 id="try">1 · Try it</h2>
       <p class="note">Newest entry on the left, next to be evicted on the right. Keys and values are integers.</p>
@@ -60,15 +72,24 @@
       <p id="w-note" class="note"></p>
     </section>
 
+    </div>
+
+    <div class="pane" id="pane-bench" role="tabpanel" aria-labelledby="tab-bench" hidden>
     <section class="panel" id="bench-root" aria-labelledby="bench">
       <h2 id="bench">3 · Benchmark it</h2>
     </section>
 
+    </div>
+
+    <div class="pane" id="pane-verify" role="tabpanel" aria-labelledby="tab-verify" hidden>
     <section class="panel" id="verify-root" aria-labelledby="verify">
       <h2 id="verify">4 · Verify it</h2>
     </section>
+    </div>
   </main>
   <footer>Source: <a href="https://github.com/privateMwb/LRUCache">privateMwb/LRUCache</a>. Timings are WebAssembly in your browser, not native speed.</footer>
+  <script type="module" src="../js/tabs.js"></script>
+  <script type="module" src="../js/pwa.js"></script>
   <script type="module" src="../js/lrucache.js"></script>
   <script type="module" src="../js/lrucache-bench.js"></script>
   <script type="module" src="../js/lrucache-verify.js"></script>
