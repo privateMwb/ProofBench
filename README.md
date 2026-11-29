@@ -118,11 +118,11 @@ C++ is compiled once, ahead of time. The built files are committed, and the brow
 ```mermaid
 flowchart LR
     L["📚 libs/&lt;Name&gt;<br/>C++ library (submodule)"]
-    B["wasm/&lt;name&gt;.cpp<br/>extern &quot;C&quot; binding"]
+    B["wasm/&lt;name&gt;/&lt;name&gt;.cpp<br/>extern &quot;C&quot; binding"]
 
     subgraph E["scripts/build.sh · emcc (pinned)"]
         direction LR
-        W["site/wasm/&lt;name&gt;.js<br/>site/wasm/&lt;name&gt;.wasm"]
+        W["site/wasm/&lt;name&gt;/&lt;name&gt;.js<br/>site/wasm/&lt;name&gt;/&lt;name&gt;.wasm"]
     end
 
     subgraph S["site/ · static, served by Vercel"]
@@ -244,11 +244,11 @@ Then **commit the rebuilt files in `site/wasm/`** along with your change. See [D
 ## <a id="adding-a-library"></a>➕ Adding a Library
 
 1. `git submodule add <url> libs/<Name>`
-2. Write `wasm/<name>.cpp` with a small `extern "C"` API. Optionally add `wasm/<name>_bench.cpp` and `wasm/<name>_verify.cpp`.
+2. Write `wasm/<name>/<name>.cpp` with a small `extern "C"` API. Optionally add `<name>_bench.cpp` and `<name>_verify.cpp` in the same folder.
 3. Add `site/<name>/index.html` and `site/js/<name>.js`, then an entry in `site/js/libraries.js`.
 4. Build, test, and commit `site/wasm/`.
 
-`scripts/build.sh` compiles every `wasm/*.cpp` and puts every `libs/*/include` on the include path, so there is nothing to register. The full walkthrough, with the conventions and a checklist, is in [docs/ADDING_A_LIBRARY.md](docs/ADDING_A_LIBRARY.md).
+`scripts/build.sh` compiles every `.cpp` under `wasm/` (one folder per library) and puts every `libs/*/include` on the include path, so there is nothing to register. The full walkthrough, with the conventions and a checklist, is in [docs/ADDING_A_LIBRARY.md](docs/ADDING_A_LIBRARY.md).
 
 <div align="right"><a href="#-table-of-contents"><img src=".github/assets/back-to-top.svg" alt="Back to top" height="28"></a></div>
 
@@ -268,17 +268,18 @@ Plain HTML, CSS and ES modules; it follows the visitor's light or dark preferenc
 ```
 ProofBench/
 ├── libs/                    C++ libraries as git submodules (LRUCache)
-├── wasm/                    one binding per module
+├── wasm/                    C++ bindings, one folder per library
 │   ├── hello.cpp              toolchain smoke test
-│   ├── lrucache.cpp           interactive demo
-│   ├── lrucache_bench.cpp     benchmark module
-│   └── lrucache_verify.cpp    verification module (C++ exceptions, counting operator new)
+│   └── lrucache/
+│       ├── lrucache.cpp         interactive demo
+│       ├── lrucache_bench.cpp   benchmark module
+│       └── lrucache_verify.cpp  verification module (C++ exceptions, counting operator new)
 ├── bench/                   header-only harness and the shared baseline LRU
 ├── site/                    the static frontend, served by Vercel
 │   ├── index.html, css/       landing page and styles
 │   ├── lrucache/              the LRUCache page
 │   ├── js/                    page scripts, worker layer, benchmark and verify panels
-│   └── wasm/                  built modules, committed
+│   └── wasm/                  built modules (same layout as wasm/), committed
 ├── tests/                   Node tests that load the built WASM
 ├── scripts/                 build.sh, build.ps1, check-wasm.mjs, serve.py
 ├── docs/                    ARCHITECTURE, ADDING_A_LIBRARY, DEPLOYMENT
@@ -292,7 +293,7 @@ ProofBench/
 ## <a id="development"></a>🛠️ Development
 
 ```bash
-npm run check    # every wasm/*.cpp has a built module in site/wasm/
+npm run check    # every .cpp under wasm/ has a built module under site/wasm/
 npm run lint     # oxlint, warnings are errors in CI
 npm test         # the Node tests, against the built WASM
 npm run verify   # all three

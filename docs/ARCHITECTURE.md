@@ -7,11 +7,11 @@ ProofBench is a static website. There is no server of its own: C++ libraries are
 ```
 libs/<Name>/include/      C++ library (a git submodule, its own repository)
         │
-wasm/<name>.cpp           small extern "C" binding, one file per module
+wasm/<name>/<name>.cpp    small extern "C" binding; one folder per library
         │  scripts/build.sh | build.ps1   (emcc, pinned in .emscripten-version)
         ▼
-site/wasm/<name>.js       Emscripten glue (ES module)  ┐ committed to git,
-site/wasm/<name>.wasm     the compiled module          ┘ served as-is
+site/wasm/<name>/<name>.js     Emscripten glue (ES module)  ┐ committed to git,
+site/wasm/<name>/<name>.wasm   the compiled module          ┘ served as-is
         │
 site/js/wasm-worker.js    loads one module inside a Web Worker
 site/js/wasm-client.js    promise API the pages talk to
@@ -23,15 +23,24 @@ Why the built files are committed: Vercel cannot compile C++, so it serves exact
 
 ## Modules
 
-Every `wasm/<name>.cpp` becomes `site/wasm/<name>.js` + `.wasm`, with an ES-module factory named `create_<name>`. Three naming conventions matter:
+Every `.cpp` under `wasm/` becomes a `.js` + `.wasm` pair at the same relative path under `site/wasm/`, with an ES-module factory named `create_<file name>`. Each library gets its own folder in both places, so everything for one library sits together:
+
+```
+wasm/lrucache/lrucache.cpp         →  site/wasm/lrucache/lrucache.js + .wasm      create_lrucache
+wasm/lrucache/lrucache_bench.cpp   →  site/wasm/lrucache/lrucache_bench.js + .wasm   create_lrucache_bench
+wasm/lrucache/lrucache_verify.cpp  →  site/wasm/lrucache/lrucache_verify.js + .wasm  create_lrucache_verify
+wasm/hello.cpp                     →  site/wasm/hello.js + .wasm                  create_hello
+```
+
+Three naming conventions matter. The factory name uses the file name only (no folder), so it stays unique as long as file names are:
 
 | File | Purpose |
 |---|---|
-| `wasm/<name>.cpp` | The interactive demo: a small C API over one live instance. |
-| `wasm/<name>_bench.cpp` | The benchmark module, built on `bench/harness.hpp`. |
-| `wasm/<name>_verify.cpp` | The verification module. Built with `-fwasm-exceptions` (the `_verify` suffix switches it on in `build.sh`) so it can inject throws, and with a counting `operator new` so it can count heap allocations. |
+| `wasm/<name>/<name>.cpp` | The interactive demo: a small C API over one live instance. |
+| `wasm/<name>/<name>_bench.cpp` | The benchmark module, built on `bench/harness.hpp`. |
+| `wasm/<name>/<name>_verify.cpp` | The verification module. Built with `-fwasm-exceptions` (the `_verify` suffix switches it on in `build.sh`) so it can inject throws, and with a counting `operator new` so it can count heap allocations. |
 
-`hello.cpp` is the Phase 1 smoke module. It proves the toolchain works and is what `tests/smoke.mjs` loads.
+`wasm/hello.cpp` is the Phase 1 smoke module and is not tied to a library, so it stays at the top level. It proves the toolchain works and is what `tests/smoke.mjs` loads.
 
 All modules are built with `-std=c++23 -O2 -Wall -Wextra`, `-sMODULARIZE=1 -sEXPORT_ES6=1`, `-sALLOW_MEMORY_GROWTH=1` and `-sENVIRONMENT=web,worker,node`. The `node` target is what lets the tests load the same files the browser does. Every `libs/*/include` directory is added to the include path automatically.
 
@@ -62,10 +71,10 @@ LRUCache's four claims are: zero steady-state heap allocations, constant work pe
 | Path | Purpose |
 |---|---|
 | `libs/` | C++ libraries as git submodules |
-| `wasm/` | One binding per module |
+| `wasm/` | C++ bindings, one folder per library (`wasm/lrucache/`) |
 | `bench/` | Header-only benchmark harness and the shared baseline LRU |
 | `site/` | The static frontend (what Vercel serves) |
-| `site/wasm/` | Built modules, committed |
+| `site/wasm/` | Built modules, committed; mirrors the layout of `wasm/` |
 | `site/js/` | Page scripts, the worker layer and the reusable panels |
 | `tests/` | Node tests that load the built WASM |
 | `scripts/` | `build.sh`, `build.ps1`, `check-wasm.mjs`, `serve.py` |

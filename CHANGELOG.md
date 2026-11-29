@@ -15,7 +15,7 @@ ProofBench has not made a tagged release yet. Everything so far is listed under 
 - GitHub Actions: `lint.yml` (oxlint), `codeql.yml` (JavaScript, also weekly) and `release.yml` (tagged releases with the site attached as a zip). `ci.yml` gained a read-only token, a concurrency group and a stable job name ("Build WASM and test") so a ruleset can require it.
 - `tests/rulesets.test.mjs`: fails if a required status check in `.github/rulesets/` is not the name of a workflow job.
 - `package.json` scripts (`check`, `lint`, `test`, `verify`), an oxlint config (`.oxlintrc.json`) and `.editorconfig`.
-- **Phase 4: verify panel.** `wasm/lrucache_verify.cpp` and the reusable verify panel check four of LRUCache's README claims live: zero steady-state heap allocations, constant work per operation, strong exception guarantee on insert, and exact hit/miss statistics. The claim evaluators are pure functions with their own tests.
+- **Phase 4: verify panel.** `wasm/lrucache/lrucache_verify.cpp` and the reusable verify panel check four of LRUCache's README claims live: zero steady-state heap allocations, constant work per operation, strong exception guarantee on insert, and exact hit/miss statistics. The claim evaluators are pure functions with their own tests.
 - `scripts/check-wasm.mjs`, run as the Vercel build command, and a CI step that fails when a built WASM file is not committed.
 - **Phase 3: benchmark harness.** `bench/harness.hpp` (timer, deterministic key generators, interleaved A/B runner), the shared baseline in `bench/std_lru.hpp`, automatic operation counts and scrambled keys, and the reusable benchmark panel with a summary that calls overlapping ranges a tie.
 - **Phase 2: LRUCache page.** An interactive demo and a hit-rate workload runner (uniform to Zipf-skewed traffic).
@@ -23,6 +23,7 @@ ProofBench has not made a tagged release yet. Everything so far is listed under 
 
 ### Changed
 
+- **One folder per library.** The three LRUCache modules moved from `wasm/` into `wasm/lrucache/`, and their built files from `site/wasm/` into `site/wasm/lrucache/`; `wasm/hello.cpp` stays at the top level. `scripts/build.sh`, `build.ps1` and `check-wasm.mjs` now search recursively and mirror the folder layout, so a new library only needs a new folder. The page scripts, the tests, the `#include` paths and the CI "built but not committed" step (which had only looked at the top level of `site/wasm/`) were updated to match. File names and module factory names (`create_lrucache`, `create_lrucache_bench`, `create_lrucache_verify`) are unchanged, and the rebuilt files are byte-identical to the old ones.
 - The LRUCache submodule was updated to a version whose `put()` and `emplace()` build the new node before evicting (see Fixed). The built WASM was rebuilt against it.
 - The verification test now expects the exception-guarantee claim to `pass` (it was pinned to `partial` until the fix).
 

@@ -1,6 +1,6 @@
 // Loads the built LRUCache module in Node and checks the binding end to end.
 import assert from 'node:assert/strict';
-import create_lrucache from '../site/wasm/lrucache.js';
+import create_lrucache from '../site/wasm/lrucache/lrucache.js';
 
 const m = await create_lrucache();
 const f = (name, ret, args) => m.cwrap(name, ret, args);

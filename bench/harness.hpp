@@ -1,5 +1,5 @@
 // Reusable benchmark harness: timer, deterministic key generators, and an
-// interleaved A/B runner. Header-only; used by every wasm/<lib>_bench.cpp.
+// interleaved A/B runner. Header-only; used by every wasm/<lib>/<lib>_bench.cpp.
 #pragma once
 
 #include <algorithm>

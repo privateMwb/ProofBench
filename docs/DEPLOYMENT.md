@@ -13,7 +13,7 @@ ProofBench is a static site. Vercel serves the `site/` folder straight from git;
 }
 ```
 
-- **Build command.** `scripts/check-wasm.mjs` fails the deploy if any `wasm/<name>.cpp` has no `site/wasm/<name>.js` and `.wasm`. Vercel cannot compile C++, so a missing built file would otherwise ship as a page that fails at runtime.
+- **Build command.** `scripts/check-wasm.mjs` fails the deploy if any `.cpp` under `wasm/` (for example `wasm/lrucache/lrucache_bench.cpp`) has no `.js` and `.wasm` at the same path under `site/wasm/`. Vercel cannot compile C++, so a missing built file would otherwise ship as a page that fails at runtime.
 - **Output directory.** `site/`, as committed, built WebAssembly included.
 
 So the rule is: **rebuild locally or in CI, commit `site/wasm/`, then push.**

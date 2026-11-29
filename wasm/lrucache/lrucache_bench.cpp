@@ -5,8 +5,8 @@
 
 #include <CachePro/LRUCache.h>
 
-#include "../bench/harness.hpp"
-#include "../bench/std_lru.hpp"
+#include "../../bench/harness.hpp"
+#include "../../bench/std_lru.hpp"
 
 #include <cstddef>
 #include <cstdint>

@@ -1,6 +1,6 @@
 # ============================================================
 # .github/workflows/ci.yml
-# Builds every wasm/*.cpp with the pinned Emscripten, checks that the
+# Builds every .cpp under wasm/ with the pinned Emscripten, checks that the
 # built files are committed, then runs the Node test suite against them.
 #
 # Vercel cannot compile C++, so it only serves what is committed in
@@ -59,11 +59,12 @@ jobs:
 
       - name: Built WASM is committed (Vercel only serves committed files)
         run: |
-          for f in site/wasm/*.js site/wasm/*.wasm; do
+          # Recursive: built files live in site/wasm/<library>/ next to the top-level ones.
+          while IFS= read -r f; do
             git ls-files --error-unmatch "$f" > /dev/null 2>&1 || { echo "::error file=$f::built but not committed"; exit 1; }
-          done
+          done < <(find site/wasm -type f \( -name '*.js' -o -name '*.wasm' \) | sort)
 
-      - name: Every wasm/*.cpp has a built module
+      - name: Every wasm/**/*.cpp has a built module
         run: node scripts/check-wasm.mjs
 
       - name: Smoke test

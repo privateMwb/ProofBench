@@ -9,7 +9,7 @@
 #
 # Nothing is compiled here: the site is released exactly as committed,
 # which is also what Vercel serves. The check below fails the release
-# if a wasm/*.cpp module has no built counterpart.
+# if a .cpp under wasm/ has no built counterpart.
 # ============================================================
 
 name: Release

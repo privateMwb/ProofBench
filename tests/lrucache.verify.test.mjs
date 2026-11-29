@@ -2,7 +2,7 @@
 // EXPECTED holds the status each claim has today. If a claim changes status (a
 // regression, or the library gets fixed) this test fails so the table gets updated on purpose.
 import assert from 'node:assert/strict';
-import create_verify from '../site/wasm/lrucache_verify.js';
+import create_verify from '../site/wasm/lrucache/lrucache_verify.js';
 import { CLAIMS, VERIFY_SIGS } from '../site/js/lrucache-claims.js';
 
 const EXPECTED = {

@@ -16,7 +16,7 @@ trim_trailing_whitespace = false
 indent_size = 4
 
 # Built output: never reformatted by hand.
-[site/wasm/*]
+[site/wasm/**]
 trim_trailing_whitespace = false
 insert_final_newline = unset
 end_of_line = unset

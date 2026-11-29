@@ -1,7 +1,7 @@
 import { initBenchPanel } from './bench-panel.js';
 
 initBenchPanel(document.getElementById('bench-root'), {
-  moduleUrl: new URL('../wasm/lrucache_bench.js', import.meta.url),
+  moduleUrl: new URL('../wasm/lrucache/lrucache_bench.js', import.meta.url),
   labels: ['LRUCache', 'std::list + unordered_map'],
   baselineNote:
     'The baseline is the textbook design: a std::list for recency order plus a std::unordered_map from key to list node. It is given reserve(capacity) up front so it never rehashes, which is its best case.',

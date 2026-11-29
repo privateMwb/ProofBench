@@ -23,7 +23,7 @@ A useful report says what is affected (a page, the worker layer, a binding, a wo
 
 - **The built WebAssembly.** `site/wasm/` holds compiled binaries that are committed to git and served as-is. CI rebuilds them and checks that every built file is tracked, but it does not compare the rebuilt bytes with the committed ones. A committed binary that does not correspond to its source in `wasm/` and `libs/` is in scope, as is anything that lets a page load a module from another origin.
 - **The worker layer.** `site/js/wasm-worker.js` imports the module URL a page gives it and calls exported functions by name. Ways to make it run something the page did not intend are in scope.
-- **Memory-safety bugs in a binding** (`wasm/*.cpp`) that can be triggered from the page's inputs, such as a capacity, key or operation count. The bindings validate these; a bypass is in scope.
+- **Memory-safety bugs in a binding** (`wasm/**/*.cpp`) that can be triggered from the page's inputs, such as a capacity, key or operation count. The bindings validate these; a bypass is in scope.
 - **HTML injection.** The site builds its pages with text nodes and does not use `innerHTML`. A way to get markup or script into a page is in scope.
 - **Workflow and supply-chain issues** in `.github/` (token permissions, unpinned or untrusted actions) and in the pinned toolchain in `.emscripten-version`.
 - **Third-party loads.** The site loads nothing from outside its own origin. Anything that introduces such a load is in scope.

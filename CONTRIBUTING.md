@@ -47,7 +47,7 @@ The README has the one-time Windows install.
 CI enforces all of these (`npm run verify` runs them together):
 
 ```bash
-npm run check   # every wasm/*.cpp has a built module in site/wasm/
+npm run check   # every .cpp under wasm/ has a built module under site/wasm/
 npm run lint    # oxlint, warnings are errors in CI
 npm test        # the Node tests, against the built WASM
 ```
