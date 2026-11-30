@@ -1,14 +1,14 @@
 <svg width="1200" height="56" viewBox="0 0 1200 56" xmlns="http://www.w3.org/2000/svg" role="presentation">
   <defs>
-    <linearGradient id="inRail" x1="40" y1="0" x2="496" y2="0" gradientUnits="userSpaceOnUse">
+    <linearGradient id="inRail" x1="40" y1="0" x2="476" y2="0" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#A78BFA" stop-opacity="0"/>
-      <stop offset="55%" stop-color="#A78BFA" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#A78BFA" stop-opacity="0.5"/>
       <stop offset="100%" stop-color="#8D75FF" stop-opacity="1"/>
     </linearGradient>
-    <linearGradient id="outRail" x1="704" y1="0" x2="1160" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#8D75FF" stop-opacity="1"/>
-      <stop offset="45%" stop-color="#60A5FA" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+    <linearGradient id="outRail" x1="724" y1="0" x2="1160" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4CC27F" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#4CC27F" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#4CC27F" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="pill" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#A78BFA"/>
@@ -16,7 +16,7 @@
       <stop offset="100%" stop-color="#60A5FA"/>
     </linearGradient>
     <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#8D75FF" stop-opacity="0.24"/>
+      <stop offset="0%" stop-color="#8D75FF" stop-opacity="0.26"/>
       <stop offset="100%" stop-color="#8D75FF" stop-opacity="0"/>
     </radialGradient>
     <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
@@ -25,50 +25,74 @@
     </filter>
   </defs>
 
-  <!-- Soft halo behind the pill -->
-  <ellipse cx="600" cy="28" rx="130" ry="26" fill="url(#halo)"/>
+  <!-- Soft halo behind the pill; flashes when a claim is checked -->
+  <ellipse cx="600" cy="28" rx="150" ry="26" fill="url(#halo)">
+    <animate attributeName="opacity" values="0.55;0.55;1;0.55" keyTimes="0;0.46;0.54;1" dur="3.2s" repeatCount="indefinite"/>
+  </ellipse>
 
   <!-- Dotted rails: a claim comes in on the left, a verdict leaves on the right -->
-  <line x1="40" y1="28" x2="496" y2="28" stroke="url(#inRail)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 13"/>
-  <line x1="704" y1="28" x2="1160" y2="28" stroke="url(#outRail)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 13"/>
+  <line x1="40" y1="28" x2="476" y2="28" stroke="url(#inRail)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 13"/>
+  <line x1="724" y1="28" x2="1160" y2="28" stroke="url(#outRail)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 13"/>
 
-  <!-- Faint tick marks above and below the rails -->
-  <g stroke="#2C2B38" stroke-width="1">
-    <line x1="100" y1="20" x2="100" y2="23"/><line x1="200" y1="20" x2="200" y2="23"/><line x1="300" y1="20" x2="300" y2="23"/><line x1="400" y1="20" x2="400" y2="23"/>
-    <line x1="100" y1="33" x2="100" y2="36"/><line x1="200" y1="33" x2="200" y2="36"/><line x1="300" y1="33" x2="300" y2="36"/><line x1="400" y1="33" x2="400" y2="36"/>
-    <line x1="800" y1="20" x2="800" y2="23"/><line x1="900" y1="20" x2="900" y2="23"/><line x1="1000" y1="20" x2="1000" y2="23"/><line x1="1100" y1="20" x2="1100" y2="23"/>
-    <line x1="800" y1="33" x2="800" y2="36"/><line x1="900" y1="33" x2="900" y2="36"/><line x1="1000" y1="33" x2="1000" y2="36"/><line x1="1100" y1="33" x2="1100" y2="36"/>
+  <!-- Left: benchmark samples, growing as they approach the bench -->
+  <g stroke="#8D75FF" stroke-width="3" stroke-linecap="round">
+    <line x1="84" y1="24.5" x2="84" y2="31.5" opacity="0.25"/>
+    <line x1="113" y1="22.5" x2="113" y2="33.5" opacity="0.31"/>
+    <line x1="142" y1="23.5" x2="142" y2="32.5" opacity="0.37"/>
+    <line x1="171" y1="20.5" x2="171" y2="35.5" opacity="0.42"/>
+    <line x1="200" y1="22" x2="200" y2="34" opacity="0.48"/>
+    <line x1="229" y1="19" x2="229" y2="37" opacity="0.54"/>
+    <line x1="258" y1="23" x2="258" y2="33" opacity="0.60"/>
+    <line x1="287" y1="21" x2="287" y2="35" opacity="0.65"/>
+    <line x1="316" y1="24" x2="316" y2="32" opacity="0.71"/>
+    <line x1="345" y1="20" x2="345" y2="36" opacity="0.77"/>
+    <line x1="374" y1="22" x2="374" y2="34" opacity="0.83"/>
+    <line x1="403" y1="23.5" x2="403" y2="32.5" opacity="0.88"/>
+    <line x1="432" y1="21.5" x2="432" y2="34.5" opacity="0.94"/>
+    <line x1="461" y1="19.5" x2="461" y2="36.5" opacity="1.00"/>
+  </g>
+
+  <!-- Right: verified checks, fading out -->
+  <g fill="none" stroke="#4CC27F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M732 28.5 L735 32 L741 24" opacity="1.00"/>
+    <path d="M790 28.5 L793 32 L799 24" opacity="0.87"/>
+    <path d="M848 28.5 L851 32 L857 24" opacity="0.73"/>
+    <path d="M906 28.5 L909 32 L915 24" opacity="0.60"/>
+    <path d="M964 28.5 L967 32 L973 24" opacity="0.47"/>
+    <path d="M1022 28.5 L1025 32 L1031 24" opacity="0.33"/>
+    <path d="M1080 28.5 L1083 32 L1089 24" opacity="0.20"/>
   </g>
 
   <!-- Chevrons pointing into and out of the pill -->
   <g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M506 21 L513 28 L506 35" stroke="#A78BFA">
+    <path d="M486 21 L493 28 L486 35" stroke="#A78BFA">
       <animate attributeName="opacity" values="0.25;1;0.25" dur="1.8s" begin="0s" repeatCount="indefinite"/>
     </path>
-    <path d="M517 21 L524 28 L517 35" stroke="#8D75FF">
+    <path d="M497 21 L504 28 L497 35" stroke="#8D75FF">
       <animate attributeName="opacity" values="0.25;1;0.25" dur="1.8s" begin="0.3s" repeatCount="indefinite"/>
     </path>
-    <path d="M676 21 L683 28 L676 35" stroke="#8D75FF">
+    <path d="M696 21 L703 28 L696 35" stroke="#4CC27F">
       <animate attributeName="opacity" values="0.25;1;0.25" dur="1.8s" begin="0.6s" repeatCount="indefinite"/>
     </path>
-    <path d="M687 21 L694 28 L687 35" stroke="#60A5FA">
+    <path d="M707 21 L714 28 L707 35" stroke="#4CC27F">
       <animate attributeName="opacity" values="0.25;1;0.25" dur="1.8s" begin="0.9s" repeatCount="indefinite"/>
     </path>
   </g>
 
-  <!-- The pill: a check mark and the name -->
-  <rect x="540" y="12" width="120" height="32" rx="16" fill="#0E0D14" stroke="url(#pill)" stroke-width="1.8" filter="url(#glow)"/>
-  <path d="M557 28.5 L563 34 L574 22" fill="none" stroke="url(#pill)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="619" y="33" text-anchor="middle" font-family="'SF Mono','Cascadia Code',Consolas,'Courier New',monospace"
-        font-size="14" font-weight="700" fill="url(#pill)">proof</text>
+  <!-- The pill: a check mark and the full name, two-tone -->
+  <rect x="518" y="11" width="164" height="34" rx="17" fill="#0E0D14" stroke="url(#pill)" stroke-width="1.8" filter="url(#glow)"/>
+  <circle cx="540" cy="28" r="9" fill="none" stroke="url(#pill)" stroke-width="1.6"/>
+  <path d="M535.5 28.5 L539 32 L545 24.5" fill="none" stroke="url(#pill)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="557" y="33" textLength="107" lengthAdjust="spacingAndGlyphs" font-family="'SF Mono','Cascadia Code',Consolas,'Courier New',monospace"
+        font-size="14" font-weight="700"><tspan fill="#A78BFA">proof</tspan><tspan fill="#60A5FA">bench</tspan></text>
 
   <!-- Packets: a claim travels in along the left rail, then a verdict leaves along the right -->
   <circle r="3.6" cy="0" cx="0" fill="#A78BFA" filter="url(#glow)" opacity="0">
-    <animateMotion path="M40 28 L496 28" dur="3.2s" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"/>
+    <animateMotion path="M40 28 L476 28" dur="3.2s" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"/>
     <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.44;0.5;1" dur="3.2s" repeatCount="indefinite"/>
   </circle>
   <circle r="3.6" cy="0" cx="0" fill="#4CC27F" filter="url(#glow)" opacity="0">
-    <animateMotion path="M704 28 L1160 28" dur="3.2s" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"/>
+    <animateMotion path="M724 28 L1160 28" dur="3.2s" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"/>
     <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.56;0.94;1" dur="3.2s" repeatCount="indefinite"/>
   </circle>
 </svg>
