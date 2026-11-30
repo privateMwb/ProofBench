@@ -14,7 +14,7 @@
   "scripts": {
     "check": "node scripts/check-wasm.mjs",
     "lint": "oxlint",
-    "test": "node tests/smoke.mjs && node tests/lrucache.test.mjs && node tests/lrucache.fuzz.mjs && node tests/lrucache.bench.test.mjs && node tests/bench-stats.test.mjs && node tests/lrucache-claims.test.mjs && node tests/lrucache.verify.test.mjs && node tests/rulesets.test.mjs",
+    "test": "node tests/smoke.mjs && node tests/lrucache.test.mjs && node tests/lrucache.fuzz.mjs && node tests/lrucache.bench.test.mjs && node tests/bench-stats.test.mjs && node tests/lrucache-claims.test.mjs && node tests/lrucache.verify.test.mjs && node tests/ci-status.test.mjs && node tests/rulesets.test.mjs",
     "verify": "npm run check && npm run lint && npm test"
   },
   "devDependencies": {

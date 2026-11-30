@@ -45,6 +45,10 @@ header.site a::before { content: ""; width: 1.55rem; height: 1.55rem; border-rad
 header.site a.back::before { display: none; }
 .badge { font-size: .74rem; font-weight: 600; padding: .2rem .7rem; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: var(--card); white-space: nowrap; }
 .badge.live { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 55%, transparent); background: color-mix(in srgb, var(--ok) 10%, var(--card)); }
+.badge.fail { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); background: color-mix(in srgb, var(--danger) 10%, var(--card)); }
+.badge.run { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 55%, transparent); background: color-mix(in srgb, var(--warn) 10%, var(--card)); }
+.badge.fail::before, .badge.run::before { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-right: .4rem; border-radius: 50%; background: currentColor; }
+.badge.run::before { animation: pulse 1s infinite; }
 .badge.live::before { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-right: .4rem; border-radius: 50%; background: var(--ok); animation: pulse 2s infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
 
@@ -125,6 +129,8 @@ a.lib:hover, a.lib:focus-visible { border-color: var(--accent); transform: trans
 a.lib { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, var(--card)), var(--card) 60%); }
 a.lib::after { content: "Open →"; position: absolute; right: 1.2rem; bottom: 1rem; font-size: .82rem; font-weight: 700; color: var(--accent); }
 a.lib p { padding-bottom: 1.4rem; }
+.lib .ci { display: block; margin-top: -1rem; padding-bottom: 1.4rem; font: .72rem var(--mono); color: var(--muted); }
+.lib .ci-failing { color: var(--danger); }
 .lib.soon { opacity: .55; box-shadow: none; border-style: dashed; }
 .lib h3 { margin: 0 0 .4rem; font-size: 1.08rem; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .lib p { margin: 0; color: var(--muted); font-size: .92rem; }
