@@ -1,6 +1,6 @@
 // Minimal offline cache: network first, falls back to cache. WASM and JS are cached after first load.
 const CACHE = 'proofbench-v1';
-self.addEventListener('install', (e) => { self.skipWaiting(); });
+self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
