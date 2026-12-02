@@ -43,8 +43,8 @@
 <br>
 
 > [!NOTE]
-> **Status: in development, not yet tagged.** One library is live (**LRUCache**) with an interactive demo, a
-> benchmark and four verified claims; six more are planned. The CI workflows, rulesets and Dependabot config in
+> **Status: in development, not yet tagged.** Two libraries are live (**LRUCache** and **HashMapPro**), each with an interactive demo, a
+> benchmark and verified claims; five more are planned. The CI workflows, rulesets and Dependabot config in
 > `.github/` were added after the code and **have not run on GitHub yet**: they were checked locally, so treat the
 > first run as their first real test. See [Status](#status).
 
@@ -93,7 +93,7 @@
 | Library | Status | What it claims |
 |---|:-:|---|
 | [**LRUCache**](https://github.com/privateMwb/LRUCache) | ✅ live | Fixed-capacity LRU cache with O(1) get, put and erase and zero steady-state heap allocations. |
-| **HashMapPro** | 🔜 planned | Separate-chaining hash map with automatic rehashing. |
+| [**HashMapPro**](https://github.com/privateMwb/HashMapPro) | ✅ live | Separate-chaining hash map with power-of-two buckets, automatic rehashing and lazily-allocated storage. |
 | **VectorPro** | 🔜 planned | `std::vector`-like array with a configurable growth policy. |
 | **JsonParser** | 🔜 planned | RFC 8259 parser with a nesting-depth guard. |
 | **DnsResolver** | 🔜 planned | RFC 1035 packets, with compression-loop protection. |
@@ -108,6 +108,16 @@
 | Constant work per operation | Hash and key-comparison calls per operation, from 100 to 300,000 entries |
 | Strong exception guarantee on insert | A throw is injected into every constructor call, with room and when the insert has to evict |
 | Exact hit and miss statistics | Counts compared with a reference model; peeks must not touch them, `resetStats()` must clear them |
+
+**HashMapPro's five verified claims**
+
+| Claim | How it is checked |
+|---|---|
+| Power-of-two buckets with bitmask indexing | Capacity checked after every insert; an identity `Hash` shows keys sit in bucket `hash & (capacity - 1)`; one hash call per operation |
+| Rehashes at 0.75 and relinks in place | Load factor and doubling checked after each of 100,000 inserts; value copies and allocations counted; element addresses tracked across growth |
+| Moved-from maps hold no storage and are reusable | Allocations counted across a move; every operation called on the moved-from map. Found a heap overflow when inserting into a copy of a moved-from map (reported by this check as `partial`), fixed in HashMapPro PR #30 |
+| Three distinct write paths | `insert`, `operator[]`, `update` and `erase` run in lockstep with a reference model |
+| Exception-safe copying | A throw injected at every copy step of construction and assignment; leaks, source and destination checked |
 
 <div align="right"><a href="#-table-of-contents"><img src=".github/assets/back-to-top.svg" alt="Back to top" height="28"></a></div>
 
@@ -258,6 +268,7 @@ Then **commit the rebuilt files in `site/wasm/`** along with your change. See [D
 |---|---|
 | `/` | Landing page: one card per library from `site/js/libraries.js`, marked live or soon |
 | `/lrucache/` | **Try it** (an interactive cache and a hit-rate workload runner), **Benchmark it** (against `std::list` + `std::unordered_map`) and **Verify it** (the four claims above) |
+| `/hashmappro/` | **Try it** (a bucket-and-chain view and a chain-length experiment), **Benchmark it** (against `std::unordered_map`) and **Verify it** (the five claims above) |
 
 Plain HTML, CSS and ES modules; it follows the visitor's light or dark preference. Everything is relative-URL and static, so it works under any path.
 
@@ -267,17 +278,18 @@ Plain HTML, CSS and ES modules; it follows the visitor's light or dark preferenc
 
 ```
 ProofBench/
-├── libs/                    C++ libraries as git submodules (LRUCache)
+├── libs/                    C++ libraries as git submodules (LRUCache, HashMapPro)
 ├── wasm/                    C++ bindings, one folder per library
 │   ├── hello.cpp              toolchain smoke test
-│   └── lrucache/
-│       ├── lrucache.cpp         interactive demo
-│       ├── lrucache_bench.cpp   benchmark module
-│       └── lrucache_verify.cpp  verification module (C++ exceptions, counting operator new)
+│   ├── lrucache/
+│   │   ├── lrucache.cpp         interactive demo
+│   │   ├── lrucache_bench.cpp   benchmark module
+│   │   └── lrucache_verify.cpp  verification module (C++ exceptions, counting operator new)
+│   └── hashmappro/            the same three modules for HashMapPro
 ├── bench/                   header-only harness and the shared baseline LRU
 ├── site/                    the static frontend, served by Vercel
 │   ├── index.html, css/       landing page and styles
-│   ├── lrucache/              the LRUCache page
+│   ├── lrucache/, hashmappro/ one page per library
 │   ├── js/                    page scripts, worker layer, benchmark and verify panels
 │   └── wasm/                  built modules (same layout as wasm/), committed
 ├── tests/                   Node tests that load the built WASM

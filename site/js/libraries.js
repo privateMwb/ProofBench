@@ -3,7 +3,7 @@
 export const LIBRARIES = [
   { slug: 'lrucache', name: 'LRUCache', repo: 'privateMwb/LRUCache', category: 'C++ Library', status: 'live',
     blurb: 'Fixed-capacity LRU cache with O(1) get, put and erase and zero steady-state heap allocations.' },
-  { slug: 'hashmappro', name: 'HashMapPro', repo: 'privateMwb/HashMapPro', category: 'C++ Library', status: 'soon',
+  { slug: 'hashmappro', name: 'HashMapPro', repo: 'privateMwb/HashMapPro', category: 'C++ Library', status: 'live',
     blurb: 'Separate-chaining hash map with automatic rehashing.' },
   { slug: 'vectorpro', name: 'VectorPro', repo: 'privateMwb/VectorPro', category: 'C++ Library', status: 'soon',
     blurb: 'std::vector-like array with a configurable growth policy.' },

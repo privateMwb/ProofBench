@@ -10,6 +10,9 @@ ProofBench has not made a tagged release yet. Everything so far is listed under 
 
 ### Added
 
+- **HashMapPro page** (`/hashmappro/`), the second live library, as a git submodule (`libs/HashMapPro`) with three modules (`wasm/hashmappro/`): an interactive demo that draws the buckets and chains, a chain-length experiment (default `std::hash<int>` against a mixing `Hash` functor), a benchmark against `std::unordered_map`, and five verified README claims (power-of-two buckets and bitmask indexing, rehash at 0.75 and relink in place, reusable moved-from maps, the three write paths, exception-safe copying). Five new tests, each a step in `ci.yml`.
+- The benchmark panel takes optional `sizeLabel` and `sizeWord` settings, so a library can say "Entries" instead of "Capacity".
+- **Redesigned frontend:** dark and light themes, a responsive layout with an Android-style bottom tab bar, and Try / Benchmark / Verify tabs on every library page. An installable PWA (manifest, icon, service worker), a new divider, and a home-page badge that follows each library's `main` CI status (`site/js/status.js`).
 - Project documents: `LICENSE` (MIT), `CONTRIBUTING.md`, `SECURITY.md`, this changelog, and `docs/` (`ARCHITECTURE.md`, `ADDING_A_LIBRARY.md`, `DEPLOYMENT.md`). The README was rewritten.
 - `.github/`: `CODEOWNERS`, `dependabot.yml` (GitHub Actions, npm and the `libs/` submodules), banner, divider and back-to-top assets, and two rulesets: `main-protection.json` (pull requests plus the required checks) and `release-tags.json` (protects `v*` tags from deletion and moves).
 - GitHub Actions: `lint.yml` (oxlint), `codeql.yml` (JavaScript, also weekly) and `release.yml` (tagged releases with the site attached as a zip). `ci.yml` gained a read-only token, a concurrency group and a stable job name ("Build WASM and test") so a ruleset can require it.

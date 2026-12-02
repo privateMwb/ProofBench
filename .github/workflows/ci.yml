@@ -88,6 +88,21 @@ jobs:
       - name: LRUCache claim verification
         run: node tests/lrucache.verify.test.mjs
 
+      - name: HashMapPro test
+        run: node tests/hashmappro.test.mjs
+
+      - name: HashMapPro differential fuzz test
+        run: node tests/hashmappro.fuzz.mjs
+
+      - name: HashMapPro benchmark module test
+        run: node tests/hashmappro.bench.test.mjs
+
+      - name: HashMapPro claim evaluator tests
+        run: node tests/hashmappro-claims.test.mjs
+
+      - name: HashMapPro claim verification
+        run: node tests/hashmappro.verify.test.mjs
+
       - name: CI status helper test
         run: node tests/ci-status.test.mjs
 
