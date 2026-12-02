@@ -47,10 +47,10 @@ function select(options, selected) {
   return s;
 }
 
-function lineChart(points, nameA, nameB) {
+function lineChart(points, nameA, nameB, sizeWord = 'cache capacity') {
   const W = 560, H = 270, m = { l: 54, r: 16, t: 14, b: 66 };
   const chart = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img',
-    'aria-label': `Nanoseconds per operation against cache capacity for ${nameA} and ${nameB}` });
+    'aria-label': `Nanoseconds per operation against ${sizeWord} for ${nameA} and ${nameB}` });
   const xs = points.map((p) => Math.log10(p.x));
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
   const yMax = Math.max(...points.flatMap((p) => [p.a, p.b])) * 1.1;
@@ -65,7 +65,7 @@ function lineChart(points, nameA, nameB) {
   for (const p of points) {
     chart.append(svg('text', { x: X(p.x), y: H - m.b + 16, class: 'ct', 'text-anchor': 'middle' }, short(p.x)));
   }
-  chart.append(svg('text', { x: (m.l + W - m.r) / 2, y: H - m.b + 34, class: 'ct', 'text-anchor': 'middle' }, 'cache capacity (log scale)'));
+  chart.append(svg('text', { x: (m.l + W - m.r) / 2, y: H - m.b + 34, class: 'ct', 'text-anchor': 'middle' }, `${sizeWord} (log scale)`));
   chart.append(svg('text', { x: 12, y: (m.t + H - m.b) / 2, class: 'ct', 'text-anchor': 'middle',
     transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, 'ns per operation'));
 
@@ -112,7 +112,7 @@ export function initBenchPanel(root, cfg) {
   root.append(
     el('p', { class: 'note', text: `Compare ${nameA} with ${nameB} on your own machine.` }),
     el('div', { class: 'row' },
-      field('Workload', workloadSel), field('Capacity', capSel),
+      field('Workload', workloadSel), field(cfg.sizeLabel ?? 'Capacity', capSel),
       field('Operations per sample', opsSel), field('Precision', precSel)),
     desc,
     el('div', { class: 'row' }, runBtn, sweepBtn, cancelBtn),
@@ -202,13 +202,13 @@ export function initBenchPanel(root, cfg) {
     if (resMs > 0 && sampleMs < resMs * 20) {
       lines.push(el('p', { class: 'error', text: 'Samples are short compared with the timer resolution. Choose more operations for a reliable result.' }));
     }
-    out.replaceChildren(table, ...lines);
+    out.replaceChildren(el('div', { class: 'table-scroll' }, table), ...lines);
   }
 
   function renderSweep(rows) {
     const table = el('table', { class: 'results' });
     table.append(el('thead', {}, el('tr', {},
-      ...['Capacity', `${nameA} ns/op`, `${nameB} ns/op`, 'Ratio'].map((t) => el('th', { text: t })))));
+      ...[cfg.sizeLabel ?? 'Capacity', `${nameA} ns/op`, `${nameB} ns/op`, 'Ratio'].map((t) => el('th', { text: t })))));
     const body = el('tbody');
     for (const p of rows) {
       body.append(el('tr', {},
@@ -216,8 +216,8 @@ export function initBenchPanel(root, cfg) {
         el('td', { text: `${(p.b / p.a).toFixed(2)}×` })));
     }
     table.append(body);
-    out.replaceChildren(lineChart(rows, nameA, nameB), table,
-      el('p', { class: 'note', text: `Medians, with the operation count chosen automatically at each capacity. A ratio above 1 means ${nameA} is faster. Dips and bumps as capacity grows are mostly CPU cache effects.` }));
+    out.replaceChildren(lineChart(rows, nameA, nameB, cfg.sizeWord), el('div', { class: 'table-scroll' }, table),
+      el('p', { class: 'note', text: `Medians, with the operation count chosen automatically at each ${(cfg.sizeLabel ?? 'capacity').toLowerCase()}. A ratio above 1 means ${nameA} is faster. Dips and bumps as the size grows are mostly CPU cache effects.` }));
   }
 
   async function guarded(fn) {
@@ -252,10 +252,10 @@ export function initBenchPanel(root, cfg) {
     const workload = Number(workloadSel.value);
     const rows = [];
     for (const [i, capacity] of cfg.sweepCapacities.entries()) {
-      status.textContent = `Scaling sweep: capacity ${fmtCount(capacity)} (${i + 1} of ${cfg.sweepCapacities.length})…`;
+      status.textContent = `Scaling sweep: ${(cfg.sizeLabel ?? 'capacity').toLowerCase()} ${fmtCount(capacity)} (${i + 1} of ${cfg.sweepCapacities.length})…`;
       const ops = await pickOps(workload, capacity);
       const r = await measure(workload, capacity, ops, 9);
-      if (!r.same) throw new Error(`Results differed between implementations at capacity ${fmtCount(capacity)}.`);
+      if (!r.same) throw new Error(`Results differed between implementations at ${(cfg.sizeLabel ?? 'capacity').toLowerCase()} ${fmtCount(capacity)}.`);
       rows.push({ x: capacity, a: r.a.median, b: r.b.median });
     }
     status.textContent = '';

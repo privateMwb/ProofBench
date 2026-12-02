@@ -29,6 +29,7 @@ Every `.cpp` under `wasm/` becomes a `.js` + `.wasm` pair at the same relative p
 wasm/lrucache/lrucache.cpp         →  site/wasm/lrucache/lrucache.js + .wasm      create_lrucache
 wasm/lrucache/lrucache_bench.cpp   →  site/wasm/lrucache/lrucache_bench.js + .wasm   create_lrucache_bench
 wasm/lrucache/lrucache_verify.cpp  →  site/wasm/lrucache/lrucache_verify.js + .wasm  create_lrucache_verify
+wasm/hashmappro/hashmappro*.cpp    →  site/wasm/hashmappro/hashmappro*.js + .wasm        create_hashmappro, _bench, _verify
 wasm/hello.cpp                     →  site/wasm/hello.js + .wasm                  create_hello
 ```
 
