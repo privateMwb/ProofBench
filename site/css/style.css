@@ -84,7 +84,15 @@ section.panel > h2 { display: flex; align-items: center; gap: .6rem; }
 .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin: .7rem 0; }
 label { display: flex; flex-direction: column; font-size: .78rem; font-weight: 600; color: var(--muted); gap: .3rem; }
 input[type=number], select { min-height: var(--tap); width: 7.5rem; padding: .45rem .7rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg2); color: var(--fg); font: inherit; max-width: 100%; }
-select { width: auto; }
+select {
+  width: auto; -webkit-appearance: none; appearance: none; padding-right: 2.6rem; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d5c6e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 1rem center; background-size: 1rem 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a99ad' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+}
+select:hover { border-color: var(--accent); }
 input[type=range] { width: 11rem; height: var(--tap); accent-color: var(--accent); }
 button { min-height: var(--tap); padding: .45rem 1rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg2); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; transition: transform .08s, border-color .15s, background .15s; touch-action: manipulation; }
 button:hover:not(:disabled) { border-color: var(--accent); }
@@ -114,6 +122,19 @@ ul.log li { padding: .25rem 0; border-bottom: 1px dashed var(--border); }
 ul.log li:last-child { border-bottom: 0; }
 ul.log li.evict { color: var(--danger); }
 ul.log li.miss { color: var(--muted); }
+
+/* ---- bucket view (hash map) ---- */
+.buckets { display: grid; gap: .3rem; margin: 1rem 0 .4rem; max-height: 26rem; overflow-y: auto; padding: .7rem; border-radius: 14px; background: var(--bg2); border: 1px dashed var(--border); }
+.bucket { display: flex; align-items: flex-start; gap: .6rem; min-height: 2.2rem; padding: .15rem 0; }
+.bidx { flex: none; width: 2.3rem; padding-top: .25rem; text-align: right; font: 600 .75rem var(--mono); color: var(--muted); }
+.chain { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; min-height: 1.9rem; }
+.bucket.empty .chain::after { content: "empty"; font-size: .72rem; color: var(--muted); opacity: .55; }
+.node { font: 600 .82rem var(--mono); padding: .2rem .6rem; border-radius: 9px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow); }
+.node small { margin-left: .35rem; font-weight: 500; color: var(--muted); }
+.node + .node::before { content: "→"; margin-right: .45rem; color: var(--muted); font-weight: 400; }
+.node.touched { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 6px 18px var(--glow); }
+.chip.grow { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.bar-group { margin: .9rem 0 .2rem; font-weight: 600; font-size: .92rem; }
 
 /* ---- bars (hit-rate) ---- */
 .bars { display: grid; gap: .5rem; margin-top: .8rem; }
