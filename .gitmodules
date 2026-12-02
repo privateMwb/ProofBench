@@ -1,3 +1,6 @@
 [submodule "libs/LRUCache"]
 	path = libs/LRUCache
 	url = https://github.com/privateMwb/LRUCache
+[submodule "libs/HashMapPro"]
+	path = libs/HashMapPro
+	url = https://github.com/privateMwb/HashMapPro
