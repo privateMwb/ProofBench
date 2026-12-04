@@ -15,10 +15,12 @@ export const STATUS = {
 
 function renderTable(t) {
   const table = el('table', { class: 'results' });
-  if (t.caption) table.append(el('caption', { text: t.caption }));
   table.append(el('thead', {}, el('tr', {}, ...t.columns.map((c) => el('th', { scope: 'col', text: c })))));
   table.append(el('tbody', {}, ...t.rows.map((r) => el('tr', {}, ...r.map((c, i) => el(i === 0 ? 'th' : 'td', i === 0 ? { scope: 'row', text: c } : { text: c }))))));
-  return el('div', { class: 'table-scroll' }, table);
+  // The caption sits above the scroll area, not inside the table: a caption takes the table's
+  // width, so on a phone a wide table left it clipped instead of wrapped.
+  const scroll = el('div', { class: 'table-scroll' }, table);
+  return t.caption ? el('div', {}, el('p', { class: 'table-caption', text: t.caption }), scroll) : scroll;
 }
 
 export function initVerifyPanel(root, cfg) {

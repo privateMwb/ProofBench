@@ -5,7 +5,7 @@ export const LIBRARIES = [
     blurb: 'Fixed-capacity LRU cache with O(1) get, put and erase and zero steady-state heap allocations.' },
   { slug: 'hashmappro', name: 'HashMapPro', repo: 'privateMwb/HashMapPro', category: 'C++ Library', status: 'live',
     blurb: 'Separate-chaining hash map with automatic rehashing.' },
-  { slug: 'vectorpro', name: 'VectorPro', repo: 'privateMwb/VectorPro', category: 'C++ Library', status: 'soon',
+  { slug: 'vectorpro', name: 'VectorPro', repo: 'privateMwb/VectorPro', category: 'C++ Library', status: 'live',
     blurb: 'std::vector-like array with a configurable growth policy.' },
   { slug: 'jsonparser', name: 'JsonParser', repo: 'privateMwb/JsonParser', category: 'C++ Library', status: 'soon',
     blurb: 'RFC 8259 parser with a nesting-depth guard.' },
