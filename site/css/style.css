@@ -134,6 +134,13 @@ ul.log li.miss { color: var(--muted); }
 .node + .node::before { content: "→"; margin-right: .45rem; color: var(--muted); font-weight: 400; }
 .node.touched { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 6px 18px var(--glow); }
 .chip.grow { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.slots { display: flex; flex-wrap: wrap; gap: .35rem; margin: 1rem 0 .4rem; padding: .7rem; border-radius: 14px; background: var(--bg2); border: 1px dashed var(--border); max-height: 26rem; overflow-y: auto; }
+.slot { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 3rem; height: 3.2rem; padding: .2rem .4rem; border-radius: 9px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow); font: 600 .82rem var(--mono); }
+.slot small { font-size: .62rem; font-weight: 500; color: var(--muted); }
+.slot.free { background: transparent; border-style: dashed; box-shadow: none; opacity: .55; }
+.slot.touched { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 6px 18px var(--glow); }
+.slots-more { align-self: center; font-size: .75rem; color: var(--muted); }
+ul.log li.event { color: var(--accent); }
 .bar-group { margin: .9rem 0 .2rem; font-weight: 600; font-size: .92rem; }
 
 /* ---- bars (hit-rate) ---- */
@@ -215,3 +222,8 @@ article.claim blockquote { margin: 0 0 .5rem; padding-left: .8rem; border-left: 
   .page-home footer { padding-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+table.results caption { display: none; }
+.table-caption { margin: .8rem 0 .4rem; color: var(--muted); font-size: .85rem; text-align: left; }
+/* Long C++ identifiers (select_on_container_copy_construction...) have no break opportunities. */
+.table-caption, table.results th, table.results td, .claim p, .claim li { overflow-wrap: anywhere; }

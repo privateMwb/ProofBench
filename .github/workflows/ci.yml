@@ -103,6 +103,21 @@ jobs:
       - name: HashMapPro claim verification
         run: node tests/hashmappro.verify.test.mjs
 
+      - name: VectorPro test
+        run: node tests/vectorpro.test.mjs
+
+      - name: VectorPro differential fuzz test
+        run: node tests/vectorpro.fuzz.mjs
+
+      - name: VectorPro benchmark module test
+        run: node tests/vectorpro.bench.test.mjs
+
+      - name: VectorPro claim evaluator tests
+        run: node tests/vectorpro-claims.test.mjs
+
+      - name: VectorPro claim verification
+        run: node tests/vectorpro.verify.test.mjs
+
       - name: CI status helper test
         run: node tests/ci-status.test.mjs
 

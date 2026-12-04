@@ -30,6 +30,7 @@ wasm/lrucache/lrucache.cpp         →  site/wasm/lrucache/lrucache.js + .wasm  
 wasm/lrucache/lrucache_bench.cpp   →  site/wasm/lrucache/lrucache_bench.js + .wasm   create_lrucache_bench
 wasm/lrucache/lrucache_verify.cpp  →  site/wasm/lrucache/lrucache_verify.js + .wasm  create_lrucache_verify
 wasm/hashmappro/hashmappro*.cpp    →  site/wasm/hashmappro/hashmappro*.js + .wasm        create_hashmappro, _bench, _verify
+wasm/vectorpro/vectorpro*.cpp      →  site/wasm/vectorpro/vectorpro*.js + .wasm          create_vectorpro, _bench, _verify
 wasm/hello.cpp                     →  site/wasm/hello.js + .wasm                  create_hello
 ```
 
@@ -61,7 +62,7 @@ Two reusable panels sit on top of the worker, so a new library page is mostly co
 - **Benchmark panel** (`site/js/bench-panel.js`, `bench-stats.js`). Runs the library against a baseline with identical keys and operations, in alternating order (A,B then B,A), discarding warm-up rounds, with keys scrambled so neither side benefits from consecutive integers. The operation count is chosen automatically so each sample outlasts the browser's deliberately coarse timer. Results are reported as medians with the middle-50% range, and overlapping ranges are called a tie instead of a win. The C++ side is `bench/harness.hpp`; the baseline for LRUCache is `bench/std_lru.hpp` (a `std::list` plus `std::unordered_map`, given `reserve()` up front so it never rehashes).
 - **Verify panel** (`site/js/verify-panel.js`, with the claims in `lrucache-claims.js`). A claim is a sentence from the library's README plus a way to measure it. The C++ module produces raw numbers; a pure JavaScript `evaluate*` function turns them into a verdict (`pass`, `partial` or `fail`) and the sentence the page shows. Keeping the evaluators pure is what lets `tests/lrucache-claims.test.mjs` unit-test the verdict logic without a browser.
 
-LRUCache's four claims are: zero steady-state heap allocations, constant work per operation (counted hash and key-comparison calls, not wall-clock time), strong exception guarantee on insert, and exact hit/miss statistics.
+LRUCache's four claims are: zero steady-state heap allocations, constant work per operation (counted hash and key-comparison calls, not wall-clock time), strong exception guarantee on insert, and exact hit/miss statistics. VectorPro's six are a configurable growth ratio, aliasing-safe `push_back`/`insert`, zero-overhead events, allocator propagation and selection, a real contiguous iterator, and exception-safe reallocation and copying.
 
 ## Tests
 

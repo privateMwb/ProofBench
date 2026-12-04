@@ -4,3 +4,6 @@
 [submodule "libs/HashMapPro"]
 	path = libs/HashMapPro
 	url = https://github.com/privateMwb/HashMapPro
+[submodule "libs/VectorPro"]
+	path = libs/VectorPro
+	url = https://github.com/privateMwb/VectorPro

@@ -43,8 +43,8 @@
 <br>
 
 > [!NOTE]
-> **Status: in development, not yet tagged.** Two libraries are live (**LRUCache** and **HashMapPro**), each with an interactive demo, a
-> benchmark and verified claims; five more are planned. The CI workflows, rulesets and Dependabot config in
+> **Status: in development, not yet tagged.** Three libraries are live (**LRUCache**, **HashMapPro** and **VectorPro**), each with an interactive demo, a
+> benchmark and verified claims; four more are planned. The CI workflows, rulesets and Dependabot config in
 > `.github/` were added after the code and **have not run on GitHub yet**: they were checked locally, so treat the
 > first run as their first real test. See [Status](#status).
 
@@ -94,7 +94,7 @@
 |---|:-:|---|
 | [**LRUCache**](https://github.com/privateMwb/LRUCache) | ✅ live | Fixed-capacity LRU cache with O(1) get, put and erase and zero steady-state heap allocations. |
 | [**HashMapPro**](https://github.com/privateMwb/HashMapPro) | ✅ live | Separate-chaining hash map with power-of-two buckets, automatic rehashing and lazily-allocated storage. |
-| **VectorPro** | 🔜 planned | `std::vector`-like array with a configurable growth policy. |
+| [**VectorPro**](https://github.com/privateMwb/VectorPro) | ✅ live | `std::vector`-like array with a configurable growth ratio, aliasing-safe inserts, optional events and full allocator support. |
 | **JsonParser** | 🔜 planned | RFC 8259 parser with a nesting-depth guard. |
 | **DnsResolver** | 🔜 planned | RFC 1035 packets, with compression-loop protection. |
 | **RaftCore** | 🔜 planned | Raft leader election and log replication on a simulated network. |
@@ -118,6 +118,17 @@
 | Moved-from maps hold no storage and are reusable | Allocations counted across a move; every operation called on the moved-from map. Found a heap overflow when inserting into a copy of a moved-from map (reported by this check as `partial`), fixed in HashMapPro PR #30 |
 | Three distinct write paths | `insert`, `operator[]`, `update` and `erase` run in lockstep with a reference model |
 | Exception-safe copying | A throw injected at every copy step of construction and assignment; leaks, source and destination checked |
+
+**VectorPro's six verified claims**
+
+| Claim | How it is checked |
+|---|---|
+| Configurable growth ratio | Capacity after every one of 100,000 pushes compared with the documented formula, for 2/1, 3/2 and 5/4, also from capacity 1; copies per push bounded |
+| Aliasing-safe `push_back()` and `insert()` | 1,944 calls with a reference into the vector itself, full and not full, both overloads, compared with `std::vector`; one value type poisons freed storage |
+| Zero-overhead optional events | `sizeof`, concepts for `subscribe()`, allocations counted, and a script of every modification checked against a shadow vector |
+| Custom allocators: propagation and selection | A stateful allocator that records block owners; copy, move and swap with propagation on and off. Found that a propagating copy assignment installed `select_on_container_copy_construction()` of the source's allocator instead of a copy of it (reported as `partial`), fixed in VectorPro |
+| A real contiguous iterator | The standard iterator concepts, then 661 checks against pointer arithmetic, `as_span()` and `std::sort` |
+| Exception-safe reallocation and copying | A throw injected at every copy step of a growing `push_back`, copy construction and copy assignment; leaks, size, contents and source checked |
 
 <div align="right"><a href="#-table-of-contents"><img src=".github/assets/back-to-top.svg" alt="Back to top" height="28"></a></div>
 
@@ -269,6 +280,7 @@ Then **commit the rebuilt files in `site/wasm/`** along with your change. See [D
 | `/` | Landing page: one card per library from `site/js/libraries.js`, marked live or soon |
 | `/lrucache/` | **Try it** (an interactive cache and a hit-rate workload runner), **Benchmark it** (against `std::list` + `std::unordered_map`) and **Verify it** (the four claims above) |
 | `/hashmappro/` | **Try it** (a bucket-and-chain view and a chain-length experiment), **Benchmark it** (against `std::unordered_map`) and **Verify it** (the five claims above) |
+| `/vectorpro/` | **Try it** (a slot view with live events and a growth-ratio comparison), **Benchmark it** (against `std::vector`) and **Verify it** (the six claims above) |
 
 Plain HTML, CSS and ES modules; it follows the visitor's light or dark preference. Everything is relative-URL and static, so it works under any path.
 
@@ -278,18 +290,19 @@ Plain HTML, CSS and ES modules; it follows the visitor's light or dark preferenc
 
 ```
 ProofBench/
-├── libs/                    C++ libraries as git submodules (LRUCache, HashMapPro)
+├── libs/                    C++ libraries as git submodules (LRUCache, HashMapPro, VectorPro)
 ├── wasm/                    C++ bindings, one folder per library
 │   ├── hello.cpp              toolchain smoke test
 │   ├── lrucache/
 │   │   ├── lrucache.cpp         interactive demo
 │   │   ├── lrucache_bench.cpp   benchmark module
 │   │   └── lrucache_verify.cpp  verification module (C++ exceptions, counting operator new)
-│   └── hashmappro/            the same three modules for HashMapPro
+│   ├── hashmappro/            the same three modules for HashMapPro
+│   └── vectorpro/             the same three modules for VectorPro
 ├── bench/                   header-only harness and the shared baseline LRU
 ├── site/                    the static frontend, served by Vercel
 │   ├── index.html, css/       landing page and styles
-│   ├── lrucache/, hashmappro/ one page per library
+│   ├── lrucache/, hashmappro/, vectorpro/ one page per library
 │   ├── js/                    page scripts, worker layer, benchmark and verify panels
 │   └── wasm/                  built modules (same layout as wasm/), committed
 ├── tests/                   Node tests that load the built WASM
