@@ -121,7 +121,7 @@ export async function measureDepth(w) {
   const count = first.results[1];
   const calls = [];
   for (let i = 0; i < count; i++) calls.push(['verify_depth_at', [i]]);
-  for (let i = 0; i < 3 * count + 6; i++) calls.push(['verify_depth_result', [i]]);
+  for (let i = 0; i < 3 * count + 8; i++) calls.push(['verify_depth_result', [i]]);
   const { results } = await w.batch(calls);
   const depths = results.slice(0, count);
   const v = results.slice(count);
@@ -132,6 +132,8 @@ export async function measureDepth(w) {
     postOk: v[3 * count + 3] === 1,
     parseTakesLimit: v[3 * count + 4] === 1,
     parserTakesLimit: v[3 * count + 5] === 1,
+    cfgCases: v[3 * count + 6],
+    cfgWrong: v[3 * count + 7],
   };
 }
 
@@ -150,24 +152,34 @@ export function evaluateDepth(raw) {
     rows: [...rows, ['Deepest accepted (found by bisection)', fmt(aLimit), fmt(oLimit), fmt(mLimit)]],
   };
   const guardOk = raw.outcomes.every((o) => o.every((code, i) => (raw.depths[i] <= limit ? code === 0 : code === 1)));
-  const configurable = raw.parseTakesLimit || raw.parserTakesLimit;
+  const overload = raw.parseTakesLimit || raw.parserTakesLimit;
+  const cfgOk = (raw.cfgCases ?? 0) - (raw.cfgWrong ?? 0);
+  if (overload) {
+    table.rows.push(['Caller-chosen limits 0, 1, 16, 100 and 1,000: accepted at the limit, rejected one level deeper', `${fmt(cfgOk)} of ${fmt(raw.cfgCases)}`]);
+    table.rows.push(['An overload of Json::parse that takes the limit', yes(raw.parseTakesLimit)]);
+    table.rows.push(['A Parser constructor that takes the limit', yes(raw.parserTakesLimit)]);
+  }
   const notes = [
     'Depth 1,000,000 is parsed from a 5 MB text: the guard has to stop the recursion long before the input ends. A document at the limit is then dumped, copied, compared and parsed again, to show that everything else the library does with a tree also copes with its deepest legal shape.',
-    'Configurable would mean a parameter on Json::parse or Parser. The check asks the compiler whether Json::parse(text, limit) or Parser(text, limit) exists. The limit is a private static constexpr in Parser.h, so changing it means editing the header and rebuilding.',
-    'Each level is a recursive call. In this WebAssembly build Emscripten’s default 64 KB stack was overflowed by a 512-level document (silently, into other memory), so the module is linked with a 1 MB stack. A fixed limit of 512 therefore also tells you the stack your own threads need.',
+    overload
+      ? 'Configurable is checked by behaviour. For each of five limits and each of the three shapes, the text nested exactly that deep must be accepted and the text one level deeper must be rejected by the guard’s own JsonParseError. A limit of 0 allows only scalars. The default, used when no limit is given, is the 512 measured above.'
+      : 'Configurable would mean a parameter on Json::parse or Parser. The check asks the compiler whether Json::parse(text, limit) or Parser(text, limit) exists. In this version of the library the limit is a private static constexpr in Parser.h, so changing it means editing the header and rebuilding.',
+    'Each level is a recursive call, so a bigger limit costs stack. In this WebAssembly build Emscripten’s default 64 KB stack was overflowed by a 512-level document (silently, into other memory), so the module is linked with a 1 MB stack. Raise the limit only after checking the stack of the thread that parses.',
   ];
-  if (!consistent || !guardOk || !raw.postOk) {
+  if (!consistent || !guardOk || !raw.postOk || (overload && raw.cfgWrong > 0)) {
     const problems = [];
-    if (!consistent) problems.push(`the limit differs by shape (${raw.limits.join(', ')})`);
+    if (!consistent) problems.push(`the default limit differs by shape (${raw.limits.join(', ')})`);
     if (!guardOk) problems.push('some depths were accepted or rejected on the wrong side of the limit, or rejected for another reason');
     if (!raw.postOk) problems.push('a document at the limit could not be dumped, copied or re-parsed');
+    if (overload && raw.cfgWrong > 0) problems.push(`${fmt(raw.cfgWrong)} of ${fmt(raw.cfgCases)} caller-chosen limits were not honoured`);
     return { status: 'fail', tables: [table], notes, headline: `Not verified: ${problems.join('; ')}.` };
   }
-  if (!configurable) {
+  if (!overload) {
     return { status: 'partial', tables: [table], notes,
       headline: `The guard works: nesting up to ${fmt(limit)} levels is accepted, one more is rejected with a JsonParseError, even at a million levels. But the limit is fixed at ${fmt(limit)}, not configurable: no overload of Json::parse or Parser takes one.` };
   }
-  return { status: 'pass', tables: [table], notes, headline: `The guard stops nesting at ${fmt(limit)} levels with a JsonParseError, and the limit can be set by the caller.` };
+  return { status: 'pass', tables: [table], notes,
+    headline: `The default guard stops nesting at ${fmt(limit)} levels with a JsonParseError, even at a million levels, and a limit passed by the caller is honoured exactly: ${fmt(raw.cfgCases)} checks at limits from 0 to 1,000 all accepted the text at the limit and rejected one level deeper.` };
 }
 
 // ---------------------------------------------------------------- insertion-ordered object, O(1) lookup
@@ -391,7 +403,7 @@ export const CLAIMS = [
     run: async (w) => evaluateConf(await measureConf(w)) },
   { id: 'depth', quote: 'a configurable maximum nesting depth guard against malicious or malformed deeply-nested input',
     title: 'Nesting-depth guard',
-    how: 'Arrays, objects and a mix of both are nested from 1 level up to a million. The deepest accepted level is found by bisection, the rejection must be the guard’s own JsonParseError, and a document at the limit is dumped, copied and parsed again. Whether the limit is configurable is checked by asking the compiler whether Json::parse or Parser accept one.',
+    how: 'Arrays, objects and a mix of both are nested from 1 level up to a million. The deepest accepted level is found by bisection, the rejection must be the guard’s own JsonParseError, and a document at the limit is dumped, copied and parsed again. Whether the limit is configurable is checked by behaviour: for limits of 0, 1, 16, 100 and 1,000 the text nested exactly that deep must be accepted and the text one level deeper rejected, in every shape.',
     run: async (w) => evaluateDepth(await measureDepth(w)) },
   { id: 'object', quote: 'JsonObject stores entries in a std::vector, in insertion order, with a side transparent-hash index for O(1) average lookup. dump() iterates the vector directly for stable, human-expected serialization',
     title: 'Insertion-ordered object with O(1) lookup',

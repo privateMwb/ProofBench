@@ -118,17 +118,20 @@ bool parsePath(std::string_view path, std::vector<Step>& out) {
 extern "C" {
 
 // 1 = parsed and stored, 0 = the library rejected the text (see jp_error_*), -1 = too large,
-// -2 = some other failure.
+// -2 = some other failure, -3 = the nesting limit is outside what this demo allows.
+// `maxDepth` is the deepest nesting of arrays and objects to accept. The demo caps it at 1000
+// because every level is a recursive call and this module has a 1 MB stack.
 EMSCRIPTEN_KEEPALIVE
-int jp_parse(const char* text) {
+int jp_parse_limit(const char* text, int maxDepth) {
     if (!text) return -2;
+    if (maxDepth < 0 || maxDepth > 1000) return -3;
     const std::size_t len = std::strlen(text);
     if (len > kMaxInput) return -1;
     g_hasDoc = false;
     g_message.clear();
     g_line = g_col = 0;
     Json parsed;
-    const int code = guarded([&] { parsed = Json::parse(std::string_view(text, len)); });
+    const int code = guarded([&] { parsed = Json::parse(std::string_view(text, len), static_cast<std::size_t>(maxDepth)); });
     if (code == 0) {
         g_doc = std::move(parsed);
         g_hasDoc = true;
@@ -139,6 +142,12 @@ int jp_parse(const char* text) {
     }
     return code == 1 ? 0 : -2;
 }
+
+// The same with the library's default limit.
+EMSCRIPTEN_KEEPALIVE
+int jp_parse(const char* text) { return jp_parse_limit(text, static_cast<int>(Json::kDefaultMaxDepth)); }
+
+EMSCRIPTEN_KEEPALIVE int jp_default_depth() { return static_cast<int>(Json::kDefaultMaxDepth); }
 
 EMSCRIPTEN_KEEPALIVE const char* jp_error_message() { return g_message.c_str(); }
 EMSCRIPTEN_KEEPALIVE int jp_error_line() { return static_cast<int>(g_line); }

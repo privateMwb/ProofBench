@@ -28,7 +28,7 @@
     <div class="pane" id="pane-try" role="tabpanel" aria-labelledby="tab-try">
     <section class="panel" aria-labelledby="try">
       <h2 id="try">1 · Try it</h2>
-      <p class="note">Paste JSON, or pick an example, and press Parse. The library either gives back a document, which is written out again by <code>dump()</code>, or throws a <code>JsonParseError</code> that carries the line and column of the failure.</p>
+      <p class="note">Paste JSON, or pick an example, and press Parse. The library either gives back a document, which is written out again by <code>dump()</code>, or throws a <code>JsonParseError</code> that carries the line and column of the failure. The nesting limit is a parameter of <code>Json::parse</code>: try the 600-level example with the limit at 512, then at 600.</p>
       <h3 class="ctl-title">Examples</h3>
       <div class="ctl">
         <button id="ex-valid" disabled>A valid document</button>
@@ -39,6 +39,7 @@
         <button id="ex-deep" disabled>600 levels deep</button>
       </div>
       <label class="block">JSON text<textarea id="json-in" class="code" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></label>
+      <label class="block">Nesting limit (0–1000, the library’s default is 512)<input id="max-depth" type="number" min="0" max="1000" value="512"></label>
       <div class="ctl">
         <button id="parse" class="primary" disabled>Parse</button>
         <button id="clear" disabled>Clear</button>

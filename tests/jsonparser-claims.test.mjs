@@ -32,12 +32,23 @@ assert.ok(evaluateConf(withInfo).tables.some((t) => /Not scored/.test(t.caption)
 // ---- depth
 const depths = [1, 100, 511, 512, 513, 514, 1000, 100000, 1000000];
 const goodOutcomes = () => [0, 1, 2].map(() => depths.map((d) => (d <= 512 ? 0 : 1)));
-const depth = (over = {}) => ({ ok: true, depths, outcomes: goodOutcomes(), limits: [512, 512, 512], postOk: true, parseTakesLimit: false, parserTakesLimit: false, ...over });
+const depth = (over = {}) => ({ ok: true, depths, outcomes: goodOutcomes(), limits: [512, 512, 512], postOk: true, parseTakesLimit: false, parserTakesLimit: false, cfgCases: 0, cfgWrong: 0, ...over });
+// an older library, where the limit is a private constant
 const d0 = evaluateDepth(depth());
 assert.equal(status(d0), 'partial');
 assert.match(d0.headline, /not configurable/);
-assert.equal(status(evaluateDepth(depth({ parseTakesLimit: true }))), 'pass');
-assert.equal(status(evaluateDepth(depth({ parserTakesLimit: true }))), 'pass');
+assert.match(d0.notes.join(' '), /private static constexpr/);
+// a library where Json::parse(text, limit) exists and every configured limit is honoured
+const dOk = evaluateDepth(depth({ parseTakesLimit: true, parserTakesLimit: true, cfgCases: 30, cfgWrong: 0 }));
+assert.equal(status(dOk), 'pass');
+assert.match(dOk.headline, /30 checks/);
+assert.match(dOk.notes.join(' '), /checked by behaviour/);
+assert.equal(status(evaluateDepth(depth({ parseTakesLimit: true, cfgCases: 30, cfgWrong: 0 }))), 'pass', 'only parse() takes it');
+assert.equal(status(evaluateDepth(depth({ parserTakesLimit: true, cfgCases: 30, cfgWrong: 0 }))), 'pass', 'only Parser takes it');
+// an overload that exists but ignores its argument must not pass
+const ignored = evaluateDepth(depth({ parseTakesLimit: true, cfgCases: 30, cfgWrong: 12 }));
+assert.equal(status(ignored), 'fail');
+assert.match(ignored.headline, /12 of 30 caller-chosen limits were not honoured/);
 assert.equal(status(evaluateDepth(depth({ limits: [512, 511, 512] }))), 'fail', 'limit differs by shape');
 const wrongSide = goodOutcomes(); wrongSide[1][5] = 0;
 assert.equal(status(evaluateDepth(depth({ outcomes: wrongSide }))), 'fail', '514 accepted');

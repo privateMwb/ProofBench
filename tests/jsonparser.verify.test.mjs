@@ -6,8 +6,8 @@ import create from '../site/wasm/jsonparser/jsonparser_verify.js';
 import { CLAIMS, VERIFY_SIGS } from '../site/js/jsonparser-claims.js';
 
 const EXPECTED = {
-  rfc: 'pass', // 'partial' until libs/JsonParser includes the fix for a NUL byte after the value
-  depth: 'partial', // the guard works, but the limit is a private constant: not configurable
+  rfc: 'pass', // 'partial' with a library older than the fix for a NUL byte after the value
+  depth: 'pass', // 'partial' with a library whose limit is a private constant: the guard works but is not configurable
   object: 'pass',
   value: 'pass',
   round: 'pass',

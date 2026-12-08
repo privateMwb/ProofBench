@@ -134,8 +134,8 @@
 
 | Claim | How it is checked |
 |---|---|
-| Strict RFC 8259 parser | About 180 texts with verdicts taken from the RFC grammar (malformed numbers, strings, escapes, surrogates, structure, literals, comments, trailing content, unlawful whitespace) plus string-decoding checks. Found that a NUL byte after the value ended the parse, so `{}\0garbage` was accepted (fixed in JsonParser) |
-| Nesting-depth guard | Arrays, objects and a mix, from 1 to a million levels; the limit is found by bisection. Reported as `partial`: the guard works, but the limit is a private constant, not configurable |
+| Strict RFC 8259 parser | About 180 texts with verdicts taken from the RFC grammar (malformed numbers, strings, escapes, surrogates, structure, literals, comments, trailing content, unlawful whitespace) plus string-decoding checks. Found that a NUL byte after the value ended the parse, so `{}\0garbage` was accepted (fixed in JsonParser, merged) |
+| Nesting-depth guard | Arrays, objects and a mix, from 1 to a million levels; the default limit is found by bisection, then limits of 0, 1, 16, 100 and 1,000 are checked: accepted at the limit, rejected one level deeper. Found that the README called the limit "configurable" while it was a private constant (reported as `partial`); fixed in JsonParser by making it a parameter |
 | Insertion-ordered object with O(1) lookup | Shuffled keys, duplicate keys, erase, copy and 20,000 random operations against a plain list; lookup time at 1,000 / 10,000 / 100,000 keys. `erase()` is measured too and is linear |
 | `std::variant`-backed value type | Every constructor and literal checked for `type()`; copies, moves and equality; `sizeof(Json)` against a bare `std::variant` |
 | Round-trip-exact serialization | About 28,000 doubles compared bit for bit, text length against an independent shortest form, NaN and Infinity, 3,000 strings, 1,500 documents |

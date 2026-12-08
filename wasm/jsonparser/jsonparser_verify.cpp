@@ -255,7 +255,7 @@ std::string nested(int shape, int depth) {
         close += obj ? '}' : ']';
     }
     std::reverse(close.begin(), close.end()); // innermost closer first; appended, then reversed, to stay linear
-    return open + (shape == 0 ? "" : "0") + close;
+    return open + (shape == 0 ? "null" : "0") + close;
 }
 
 // 0 accepted, 1 rejected by the depth guard, 2 rejected for another reason, 3 other exception
@@ -270,10 +270,32 @@ int depth_outcome(const std::string& text) {
     }
 }
 
-double g_depth[kShapes * kDepthCount + kShapes + 4] = {};
-
 template <class T> concept ParseTakesLimit = requires { T::parse(std::string_view{}, std::size_t{}); };
 template <class T> concept ParserTakesLimit = requires { T(std::string{}, std::size_t{}); };
+
+// The same outcome codes as depth_outcome(), but with the caller's limit. Compiles against a
+// library version that has no such parameter too: it then reports "something else" for every case.
+template <class J> int depth_outcome_with(const std::string& text, std::size_t limit) {
+    if constexpr (ParseTakesLimit<J>) {
+        try {
+            (void)J::parse(text, limit);
+            return 0;
+        } catch (const JsonPro::JsonParseError& e) {
+            return std::string_view(e.what()).find("nesting") != std::string_view::npos ? 1 : 2;
+        } catch (...) {
+            return 3;
+        }
+    } else {
+        (void)text;
+        (void)limit;
+        return 3;
+    }
+}
+
+constexpr int kConfigured[] = {0, 1, 16, 100, 1000}; // a thousand levels still fits the 1 MB stack of this build
+
+// [shapes x depths outcomes][3 limits][post-limit ok][parse takes a limit][Parser takes a limit][configured cases][configured wrong]
+double g_depth[kShapes * kDepthCount + kShapes + 5] = {};
 
 void depth_run() {
     for (double& d : g_depth) d = 0;
@@ -301,6 +323,21 @@ void depth_run() {
     g_depth[k++] = ok ? 1 : 0;
     g_depth[k++] = ParseTakesLimit<Json> ? 1 : 0;
     g_depth[k++] = ParserTakesLimit<JsonPro::Parser> ? 1 : 0;
+    // A caller-chosen limit must act as the limit: the text nested exactly that deep is accepted and
+    // the text one level deeper is rejected by the guard, for every shape. Limit 0 allows only scalars.
+    double cases = 0, wrong = 0;
+    if constexpr (ParseTakesLimit<Json>) {
+        for (int limit : kConfigured) {
+            for (int shape = 0; shape < kShapes; ++shape) {
+                const auto lim = static_cast<std::size_t>(limit);
+                cases += 2;
+                if (depth_outcome_with<Json>(nested(shape, limit), lim) != 0) wrong += 1;
+                if (depth_outcome_with<Json>(nested(shape, limit + 1), lim) != 1) wrong += 1;
+            }
+        }
+    }
+    g_depth[k++] = cases;
+    g_depth[k++] = wrong;
 }
 
 // ======================================================================

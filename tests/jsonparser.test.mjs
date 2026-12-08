@@ -4,6 +4,8 @@ import create from '../site/wasm/jsonparser/jsonparser.js';
 
 const m = await create();
 const parse = m.cwrap('jp_parse', 'number', ['string']);
+const parseLimit = m.cwrap('jp_parse_limit', 'number', ['string', 'number']);
+const defaultDepth = m.cwrap('jp_default_depth', 'number', []);
 const dump = m.cwrap('jp_dump', 'string', []);
 const errMsg = m.cwrap('jp_error_message', 'string', []);
 const errLine = m.cwrap('jp_error_line', 'number', []);
@@ -38,6 +40,20 @@ assert.equal(parse('['.repeat(512) + ']'.repeat(512)), 1);
 assert.equal(parse('['.repeat(513) + ']'.repeat(513)), 0);
 assert.match(errMsg(), /nesting/);
 assert.equal(parse('['.repeat(200000)), 0);
+
+// the limit is a parameter: the default is exposed, and a caller's limit is honoured exactly
+assert.equal(defaultDepth(), 512);
+const deep = (n) => '['.repeat(n) + ']'.repeat(n);
+assert.equal(parseLimit(deep(600), 512), 0);
+assert.equal(parseLimit(deep(600), 600), 1);
+assert.equal(parseLimit(deep(601), 600), 0);
+assert.equal(parseLimit(deep(3), 3), 1);
+assert.equal(parseLimit(deep(4), 3), 0);
+assert.equal(parseLimit('[]', 0), 0, 'a limit of 0 rejects every array');
+assert.equal(parseLimit('7', 0), 1, 'and still accepts a scalar');
+assert.equal(parseLimit(deep(1000), 1000), 1, 'the largest limit the demo allows');
+assert.equal(parseLimit('[]', -1), -3);
+assert.equal(parseLimit('[]', 1001), -3, 'above what the 1 MB stack of this build is meant for');
 
 // at(): checked
 assert.equal(parse('{"users":[{"name":"Ada"},{"name":"Grace"}],"n":1}'), 1);

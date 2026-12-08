@@ -4,7 +4,7 @@ import { el } from './dom.js';
 const N = 'number';
 const S = 'string';
 const SIGS = {
-  jp_parse: [N, [S]], jp_error_message: [S, []], jp_error_line: [N, []], jp_error_column: [N, []],
+  jp_parse: [N, [S]], jp_parse_limit: [N, [S, N]], jp_error_message: [S, []], jp_error_line: [N, []], jp_error_column: [N, []],
   jp_dump: [S, []], jp_stat: [N, [N]],
   jp_access: [N, [S, N]], jp_result: [S, []], jp_after: [S, []],
   jp_number: [N, [S]], jp_num_dump: [S, []], jp_num_bits: [S, []], jp_num_roundtrip: [N, []],
@@ -70,7 +70,10 @@ function errorBlock(text, line, col, message) {
 
 async function parse() {
   const text = $('json-in').value;
-  const { results: [code] } = await w.batch([['jp_parse', [text]]]);
+  const rawLimit = $('max-depth').value.trim();
+  const limit = Number(rawLimit);
+  if (rawLimit === '' || !Number.isInteger(limit) || limit < 0 || limit > 1000) throw new Error('The nesting limit must be a whole number from 0 to 1000.');
+  const { results: [code] } = await w.batch([['jp_parse_limit', [text, limit]]]);
   const out = $('out');
   if (code === 1) {
     const { results } = await w.batch([['jp_dump', []], ...Array.from({ length: 9 }, (_, i) => ['jp_stat', [i]])]);
