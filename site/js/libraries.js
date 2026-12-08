@@ -7,7 +7,7 @@ export const LIBRARIES = [
     blurb: 'Separate-chaining hash map with automatic rehashing.' },
   { slug: 'vectorpro', name: 'VectorPro', repo: 'privateMwb/VectorPro', category: 'C++ Library', status: 'live',
     blurb: 'std::vector-like array with a configurable growth policy.' },
-  { slug: 'jsonparser', name: 'JsonParser', repo: 'privateMwb/JsonParser', category: 'C++ Library', status: 'soon',
+  { slug: 'jsonparser', name: 'JsonParser', repo: 'privateMwb/JsonParser', category: 'C++ Library', status: 'live',
     blurb: 'RFC 8259 parser with a nesting-depth guard.' },
   { slug: 'dnsresolver', name: 'DnsResolver', repo: 'privateMwb/DnsResolver', category: 'C++ Library', status: 'soon',
     blurb: 'RFC 1035 packets, with compression-loop protection.' },

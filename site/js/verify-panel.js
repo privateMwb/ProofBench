@@ -14,9 +14,12 @@ export const STATUS = {
 };
 
 function renderTable(t) {
-  const table = el('table', { class: 'results' });
+  // class "stack": on a phone each row becomes a small card, with the column name (data-label)
+  // shown in front of each value, instead of a wide table that has to be scrolled sideways.
+  const table = el('table', { class: 'results stack' });
   table.append(el('thead', {}, el('tr', {}, ...t.columns.map((c) => el('th', { scope: 'col', text: c })))));
-  table.append(el('tbody', {}, ...t.rows.map((r) => el('tr', {}, ...r.map((c, i) => el(i === 0 ? 'th' : 'td', i === 0 ? { scope: 'row', text: c } : { text: c }))))));
+  table.append(el('tbody', {}, ...t.rows.map((r) => el('tr', {}, ...r.map((c, i) => el(i === 0 ? 'th' : 'td',
+    i === 0 ? { scope: 'row', text: c } : { text: c, 'data-label': t.columns[i] }))))));
   // The caption sits above the scroll area, not inside the table: a caption takes the table's
   // width, so on a phone a wide table left it clipped instead of wrapped.
   const scroll = el('div', { class: 'table-scroll' }, table);

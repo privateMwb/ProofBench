@@ -50,6 +50,25 @@ Two optional companion modules, by suffix:
 
    The `slug` must match the folder name under `site/`.
 
+## Libraries that are not header-only
+
+If the library has `.cpp` files to compile, or throws on bad input, put a `build.conf` in its `wasm/<library>/` folder. `build.sh` and `build.ps1` read it for every module in that folder:
+
+```
+# wasm/jsonparser/build.conf
+sources=libs/JsonParser/src             # every .cpp below this directory is compiled into each module
+include=wasm/jsonparser/from_chars_shim.h   # a header force-included into every translation unit (-include)
+exceptions=true                          # -fwasm-exceptions, so the demo can catch what the library throws
+flags=-sSTACK_SIZE=1048576               # any other emcc flags, space separated
+```
+
+All four keys are optional. Two things to know about WebAssembly builds:
+
+- **The standard library may lack something the library uses.** Emscripten's libc++ has no floating-point `std::from_chars`, which JsonParser needs, so `wasm/jsonparser/from_chars_shim.h` supplies one. It is guarded by `__cpp_lib_to_chars` and disappears when libc++ gains the feature. Say in the page when a shim affects what is measured.
+- **The default 64 KB stack is small.** A recursive parser can overflow it silently, into other memory. Raise it with `flags=-sSTACK_SIZE=...`.
+
+To build only one library while you work, pass a filter: `bash ./scripts/build.sh jsonparser` (or `.\scripts\build.ps1 jsonparser`). That also avoids re-linking every other library's committed binaries with a different toolchain.
+
 ## 4. Build, test, commit
 
 ```bash

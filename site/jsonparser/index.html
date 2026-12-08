@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a11" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5fb" media="(prefers-color-scheme: light)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <title>JsonParser · ProofBench</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site"><a class="back" href="../">← ProofBench</a><span class="badge live">live</span></header>
+  <main>
+    <h1 class="grad">JsonParser</h1>
+    <p class="lead">An RFC 8259 JSON parser with an insertion-ordered object type, round-trip-exact number output and a typed exception hierarchy. Running here as WebAssembly, in a Web Worker.</p>
+    <p id="status" class="note" role="status">Loading WebAssembly…</p>
+    <p id="error" class="error" role="alert"></p>
+
+
+    <div class="tabs" role="tablist" aria-label="JsonParser sections">
+      <button class="tab" role="tab" id="tab-try" aria-controls="pane-try" aria-selected="true" data-tab="try"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Try</button>
+      <button class="tab" role="tab" id="tab-bench" aria-controls="pane-bench" aria-selected="false" data-tab="bench" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Benchmark</button>
+      <button class="tab" role="tab" id="tab-verify" aria-controls="pane-verify" aria-selected="false" data-tab="verify" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Verify</button>
+    </div>
+
+    <div class="pane" id="pane-try" role="tabpanel" aria-labelledby="tab-try">
+    <section class="panel" aria-labelledby="try">
+      <h2 id="try">1 · Try it</h2>
+      <p class="note">Paste JSON, or pick an example, and press Parse. The library either gives back a document, which is written out again by <code>dump()</code>, or throws a <code>JsonParseError</code> that carries the line and column of the failure.</p>
+      <h3 class="ctl-title">Examples</h3>
+      <div class="ctl">
+        <button id="ex-valid" disabled>A valid document</button>
+        <button id="ex-dup" disabled>Duplicate keys</button>
+        <button id="ex-emoji" disabled>Surrogate pair</button>
+        <button id="ex-comma" disabled>Trailing comma</button>
+        <button id="ex-zero" disabled>Leading zero</button>
+        <button id="ex-deep" disabled>600 levels deep</button>
+      </div>
+      <label class="block">JSON text<textarea id="json-in" class="code" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></label>
+      <div class="ctl">
+        <button id="parse" class="primary" disabled>Parse</button>
+        <button id="clear" disabled>Clear</button>
+      </div>
+      <div id="out" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="access">
+      <h2 id="access">2 · Look a value up</h2>
+      <p class="note">Uses the document parsed above. <code>at()</code> is checked: a missing key or index throws <code>JsonOutOfRange</code>, the wrong kind of value throws <code>JsonTypeError</code>. <code>operator[]</code> on an object creates a missing key as <code>null</code>, like <code>std::map</code>; it is applied to a copy here so you can see the result without changing your document.</p>
+      <label class="block">Path (keys and [indexes])<input id="path" type="text" value="users[0].name" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+      <div class="ctl">
+        <button id="at" disabled>at()  (checked)</button>
+        <button id="idx" disabled>operator[]  (on a copy)</button>
+      </div>
+      <div id="acc-out" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="num">
+      <h2 id="num">3 · One number, round trip</h2>
+      <p class="note">The number is parsed, written by <code>dump()</code> with <code>std::to_chars</code> (the shortest text that reads back exactly), and parsed again. The bits of the two doubles are compared.</p>
+      <h3 class="ctl-title">Examples</h3>
+      <div class="ctl three">
+        <button id="n-a" disabled>0.1</button>
+        <button id="n-b" disabled>1e21</button>
+        <button id="n-c" disabled>5e-324</button>
+        <button id="n-d" disabled>2⁵³ + 1</button>
+        <button id="n-e" disabled>1e400</button>
+        <button id="n-f" disabled>−0</button>
+      </div>
+      <label class="block">A JSON number<input id="num-in" type="text" value="0.1" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+      <div class="ctl">
+        <button id="num-run" class="primary wide" disabled>Round trip</button>
+      </div>
+      <div id="num-out" aria-live="polite"></div>
+    </section>
+
+    </div>
+
+    <div class="pane" id="pane-bench" role="tabpanel" aria-labelledby="tab-bench" hidden>
+    <section class="panel" id="bench-root" aria-labelledby="bench">
+      <h2 id="bench">3 · Benchmark it</h2>
+    </section>
+
+    </div>
+
+    <div class="pane" id="pane-verify" role="tabpanel" aria-labelledby="tab-verify" hidden>
+    <section class="panel" id="verify-root" aria-labelledby="verify">
+      <h2 id="verify">4 · Verify it</h2>
+    </section>
+    <p class="note">Not covered here: the README’s thread-safety claim. This page runs WebAssembly in one thread, so concurrent reads cannot be produced. Everything else in the README’s feature list has its own check above.</p>
+    </div>
+  </main>
+  <footer>Source: <a href="https://github.com/privateMwb/JsonParser">privateMwb/JsonParser</a>. Timings are WebAssembly in your browser, not native speed.</footer>
+  <script type="module" src="../js/tabs.js"></script>
+  <script type="module" src="../js/pwa.js"></script>
+  <script type="module" src="../js/jsonparser.js"></script>
+  <script type="module" src="../js/jsonparser-bench.js"></script>
+  <script type="module" src="../js/jsonparser-verify.js"></script>
+</body>
+</html>

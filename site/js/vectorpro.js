@@ -83,6 +83,12 @@ async function refresh() {
     more.textContent = `… ${cap - MAX_SLOTS} more slots (${Math.max(0, size - MAX_SLOTS)} filled beyond this view)`;
     cells.push(more);
   }
+  if (cap === 0) {
+    const empty = document.createElement('span');
+    empty.className = 'slots-empty';
+    empty.textContent = 'No memory allocated yet (capacity 0)';
+    cells.push(empty);
+  }
   $('slots').replaceChildren(...cells);
   $('s-size').textContent = size;
   $('s-cap').textContent = cap;

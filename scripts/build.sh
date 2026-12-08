@@ -2,8 +2,11 @@
 # Builds every .cpp under wasm/ into site/wasm/, keeping the folder layout:
 #   wasm/hello.cpp               -> site/wasm/hello.js + hello.wasm
 #   wasm/lrucache/lrucache.cpp   -> site/wasm/lrucache/lrucache.js + lrucache.wasm
+# An optional wasm/<library>/build.conf adds library sources, a force-included header or exceptions.
+# Usage: scripts/build.sh [filter]   (a filter such as 'jsonparser' builds only the matching wasm/**/*.cpp)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+FILTER="${1:-}"
 
 command -v emcc >/dev/null || { echo "emcc not found. Activate emsdk first."; exit 1; }
 
@@ -30,7 +33,19 @@ while IFS= read -r src; do
   # Modules named *_verify inject exceptions, so they need C++ exceptions enabled.
   EXTRA=()
   case "$name" in *_verify) EXTRA+=(-fwasm-exceptions) ;; esac
-  emcc "$src" -o "$dest/$name.js" \
+  # A library folder may carry a build.conf (sources=, include=, exceptions=, flags=); see docs/ADDING_A_LIBRARY.md.
+  SRCS=()
+  if [ "$rel" != "." ] && [ -f "wasm/$rel/build.conf" ]; then
+    while IFS='=' read -r key val; do
+      case "$key" in
+        sources) while IFS= read -r s; do SRCS+=("$s"); done < <(find "$val" -name '*.cpp' | LC_ALL=C sort) ;;
+        include) EXTRA+=(-include "$val") ;;
+        exceptions) [ "$val" = "true" ] && EXTRA+=(-fwasm-exceptions) ;;
+        flags) read -r -a more <<< "$val"; EXTRA+=("${more[@]}") ;;
+      esac
+    done < <(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "wasm/$rel/build.conf")
+  fi
+  emcc "$src" ${SRCS[@]+"${SRCS[@]}"} -o "$dest/$name.js" \
     -std=c++23 -O2 -Wall -Wextra \
     ${INC[@]+"${INC[@]}"} ${EXTRA[@]+"${EXTRA[@]}"} \
     -sMODULARIZE=1 -sEXPORT_ES6=1 -sWASM_BIGINT=1 \
@@ -38,5 +53,5 @@ while IFS= read -r src; do
     -sENVIRONMENT=web,worker,node \
     -sEXPORTED_RUNTIME_METHODS=ccall,cwrap \
     -sALLOW_MEMORY_GROWTH=1
-done < <(find wasm -name '*.cpp' | LC_ALL=C sort)
+done < <(find wasm -name '*.cpp' | LC_ALL=C sort | { if [ -n "$FILTER" ]; then grep -F -- "$FILTER" || true; else cat; fi; })
 echo "done -> $OUT"

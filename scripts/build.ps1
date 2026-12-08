@@ -1,4 +1,5 @@
 # Windows equivalent of build.sh. Run from PowerShell after activating emsdk.
+param([string]$Only = '')   # e.g. .\scripts\build.ps1 jsonparser builds only the matching modules
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 
@@ -24,6 +25,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 # Keeps the folder layout: wasm/lrucache/lrucache.cpp -> site/wasm/lrucache/lrucache.js
 $wasmRoot = (Resolve-Path wasm).Path
 foreach ($src in Get-ChildItem wasm -Filter *.cpp -Recurse | Sort-Object FullName) {
+    if ($Only -and $src.FullName -notlike "*$Only*") { continue }
     $name = $src.BaseName
     $rel = $src.FullName.Substring($wasmRoot.Length).TrimStart('\', '/') -replace '\\', '/'
     $relDir = [System.IO.Path]::GetDirectoryName($rel) -replace '\\', '/'
@@ -33,7 +35,22 @@ foreach ($src in Get-ChildItem wasm -Filter *.cpp -Recurse | Sort-Object FullNam
     # Modules named *_verify inject exceptions, so they need C++ exceptions enabled.
     $extra = @()
     if ($name -like '*_verify') { $extra += '-fwasm-exceptions' }
-    emcc "wasm/$rel" -o "$dest/$name.js" `
+    # A library folder may carry a build.conf (sources=, include=, exceptions=, flags=); see docs/ADDING_A_LIBRARY.md.
+    $srcs = @()
+    $conf = if ($relDir) { "wasm/$relDir/build.conf" } else { $null }
+    if ($conf -and (Test-Path $conf)) {
+        foreach ($line in Get-Content $conf) {
+            if ($line -match '^\s*(#|$)') { continue }
+            $key, $val = $line -split '=', 2
+            switch ($key) {
+                'sources'    { $srcs += (Get-ChildItem $val -Filter *.cpp -Recurse | Sort-Object FullName | ForEach-Object { $_.FullName }) }
+                'include'    { $extra += '-include'; $extra += $val }
+                'exceptions' { if ($val -eq 'true') { $extra += '-fwasm-exceptions' } }
+                'flags'      { $extra += ($val -split '\s+' | Where-Object { $_ }) }
+            }
+        }
+    }
+    emcc "wasm/$rel" $srcs -o "$dest/$name.js" `
         -std=c++23 -O2 -Wall -Wextra `
         $inc $extra `
         "-sMODULARIZE=1" "-sEXPORT_ES6=1" "-sWASM_BIGINT=1" `

@@ -43,8 +43,8 @@
 <br>
 
 > [!NOTE]
-> **Status: in development, not yet tagged.** Three libraries are live (**LRUCache**, **HashMapPro** and **VectorPro**), each with an interactive demo, a
-> benchmark and verified claims; four more are planned. The CI workflows, rulesets and Dependabot config in
+> **Status: in development, not yet tagged.** Four libraries are live (**LRUCache**, **HashMapPro**, **VectorPro** and **JsonParser**), each with an interactive demo, a
+> benchmark and verified claims; three more are planned. The CI workflows, rulesets and Dependabot config in
 > `.github/` were added after the code and **have not run on GitHub yet**: they were checked locally, so treat the
 > first run as their first real test. See [Status](#status).
 
@@ -95,7 +95,7 @@
 | [**LRUCache**](https://github.com/privateMwb/LRUCache) | ✅ live | Fixed-capacity LRU cache with O(1) get, put and erase and zero steady-state heap allocations. |
 | [**HashMapPro**](https://github.com/privateMwb/HashMapPro) | ✅ live | Separate-chaining hash map with power-of-two buckets, automatic rehashing and lazily-allocated storage. |
 | [**VectorPro**](https://github.com/privateMwb/VectorPro) | ✅ live | `std::vector`-like array with a configurable growth ratio, aliasing-safe inserts, optional events and full allocator support. |
-| **JsonParser** | 🔜 planned | RFC 8259 parser with a nesting-depth guard. |
+| [**JsonParser**](https://github.com/privateMwb/JsonParser) | ✅ live | RFC 8259 parser with an insertion-ordered object type, a nesting-depth guard, round-trip-exact number output and a typed exception hierarchy. |
 | **DnsResolver** | 🔜 planned | RFC 1035 packets, with compression-loop protection. |
 | **RaftCore** | 🔜 planned | Raft leader election and log replication on a simulated network. |
 | **ArenaAllocator** | 🔜 planned | Bump-pointer arena with nested rollback frames. |
@@ -129,6 +129,20 @@
 | Custom allocators: propagation and selection | A stateful allocator that records block owners; copy, move and swap with propagation on and off. Found that a propagating copy assignment installed `select_on_container_copy_construction()` of the source's allocator instead of a copy of it (reported as `partial`), fixed in VectorPro |
 | A real contiguous iterator | The standard iterator concepts, then 661 checks against pointer arithmetic, `as_span()` and `std::sort` |
 | Exception-safe reallocation and copying | A throw injected at every copy step of a growing `push_back`, copy construction and copy assignment; leaks, size, contents and source checked |
+
+**JsonParser's seven verified claims**
+
+| Claim | How it is checked |
+|---|---|
+| Strict RFC 8259 parser | About 180 texts with verdicts taken from the RFC grammar (malformed numbers, strings, escapes, surrogates, structure, literals, comments, trailing content, unlawful whitespace) plus string-decoding checks. Found that a NUL byte after the value ended the parse, so `{}\0garbage` was accepted (fixed in JsonParser) |
+| Nesting-depth guard | Arrays, objects and a mix, from 1 to a million levels; the limit is found by bisection. Reported as `partial`: the guard works, but the limit is a private constant, not configurable |
+| Insertion-ordered object with O(1) lookup | Shuffled keys, duplicate keys, erase, copy and 20,000 random operations against a plain list; lookup time at 1,000 / 10,000 / 100,000 keys. `erase()` is measured too and is linear |
+| `std::variant`-backed value type | Every constructor and literal checked for `type()`; copies, moves and equality; `sizeof(Json)` against a bare `std::variant` |
+| Round-trip-exact serialization | About 28,000 doubles compared bit for bit, text length against an independent shortest form, NaN and Infinity, 3,000 strings, 1,500 documents |
+| Exception hierarchy and error positions | Hierarchy at compile time; 15 malformed texts with the reported line and column compared with the first bad byte |
+| Bounds-checked and unchecked access | 22 misuse calls, with the exact exception type required |
+
+Thread-safety for concurrent const access is the one README claim with no check: the page runs WebAssembly in a single thread.
 
 <div align="right"><a href="#-table-of-contents"><img src=".github/assets/back-to-top.svg" alt="Back to top" height="28"></a></div>
 
@@ -281,6 +295,7 @@ Then **commit the rebuilt files in `site/wasm/`** along with your change. See [D
 | `/lrucache/` | **Try it** (an interactive cache and a hit-rate workload runner), **Benchmark it** (against `std::list` + `std::unordered_map`) and **Verify it** (the four claims above) |
 | `/hashmappro/` | **Try it** (a bucket-and-chain view and a chain-length experiment), **Benchmark it** (against `std::unordered_map`) and **Verify it** (the five claims above) |
 | `/vectorpro/` | **Try it** (a slot view with live events and a growth-ratio comparison), **Benchmark it** (against `std::vector`) and **Verify it** (the six claims above) |
+| `/jsonparser/` | **Try it** (parse with error carets, `at()` against `operator[]`, one number round trip), **Benchmark it** (against a std-only DOM written for the page) and **Verify it** (the seven claims above) |
 
 Plain HTML, CSS and ES modules; it follows the visitor's light or dark preference. Everything is relative-URL and static, so it works under any path.
 
@@ -290,7 +305,7 @@ Plain HTML, CSS and ES modules; it follows the visitor's light or dark preferenc
 
 ```
 ProofBench/
-├── libs/                    C++ libraries as git submodules (LRUCache, HashMapPro, VectorPro)
+├── libs/                    C++ libraries as git submodules (LRUCache, HashMapPro, VectorPro, JsonParser)
 ├── wasm/                    C++ bindings, one folder per library
 │   ├── hello.cpp              toolchain smoke test
 │   ├── lrucache/
@@ -298,11 +313,12 @@ ProofBench/
 │   │   ├── lrucache_bench.cpp   benchmark module
 │   │   └── lrucache_verify.cpp  verification module (C++ exceptions, counting operator new)
 │   ├── hashmappro/            the same three modules for HashMapPro
-│   └── vectorpro/             the same three modules for VectorPro
+│   ├── vectorpro/             the same three modules for VectorPro
+│   └── jsonparser/            the same three modules, plus build.conf and a from_chars shim
 ├── bench/                   header-only harness and the shared baseline LRU
 ├── site/                    the static frontend, served by Vercel
 │   ├── index.html, css/       landing page and styles
-│   ├── lrucache/, hashmappro/, vectorpro/ one page per library
+│   ├── lrucache/, hashmappro/, vectorpro/, jsonparser/ one page per library
 │   ├── js/                    page scripts, worker layer, benchmark and verify panels
 │   └── wasm/                  built modules (same layout as wasm/), committed
 ├── tests/                   Node tests that load the built WASM
