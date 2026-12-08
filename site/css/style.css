@@ -190,7 +190,7 @@ svg.chart .dot.line-b { fill: var(--muted); stroke: none; }
 
 /* ---- verify panel ---- */
 article.claim { border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; margin: .9rem 0; background: var(--bg2); }
-article.claim blockquote { margin: 0 0 .5rem; padding-left: .8rem; border-left: 3px solid var(--accent); color: var(--muted); font-style: italic; }
+article.claim blockquote { overflow-wrap: anywhere; margin: 0 0 .5rem; padding-left: .8rem; border-left: 3px solid var(--accent); color: var(--muted); font-style: italic; }
 .claim-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .claim-head h3 { margin: .2rem 0; font-size: 1.02rem; }
 .status { font-size: .76rem; font-weight: 700; padding: .15rem .7rem; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
@@ -227,3 +227,48 @@ table.results caption { display: none; }
 .table-caption { margin: .8rem 0 .4rem; color: var(--muted); font-size: .85rem; text-align: left; }
 /* Long C++ identifiers (select_on_container_copy_construction...) have no break opportunities. */
 .table-caption, table.results th, table.results td, .claim p, .claim li { overflow-wrap: anywhere; }
+
+/* ---- aligned control grids (VectorPro page): two equal columns, equal cell heights, centred text ---- */
+.ctl { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .5rem 0 1rem; }
+.ctl.three { grid-template-columns: repeat(3, 1fr); }
+.ctl > * { min-width: 0; }
+.ctl > .wide { grid-column: 1 / -1; }
+.ctl label { align-items: stretch; text-align: center; }
+.ctl input[type=number], .ctl select { width: 100%; text-align: center; text-align-last: center; padding-inline: 1.5rem; }
+.ctl input[type=number] { padding-inline: .7rem; }
+.ctl button { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; padding-inline: .5rem; }
+.ctl-title { margin: 1.1rem 0 .1rem; font-size: .74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+.stats.tiles { grid-template-columns: repeat(2, 1fr); }
+.stats.tiles span { display: flex; flex-direction: column; align-items: center; gap: .15rem; text-align: center; }
+.stats.tiles span:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.slots { min-height: 4.6rem; }
+.slots-empty { margin: auto; color: var(--muted); font-size: .8rem; }
+
+/* Phones: the same centred look for every select and number field, so no page mixes left and centred text. */
+@media (max-width: 40rem) {
+  .row > label { align-items: stretch; text-align: center; }
+  .row select, .row input[type=number] { text-align: center; text-align-last: center; }
+  details.note summary { justify-content: center; text-align: center; }
+}
+
+/* Phones: verification tables become one card per row instead of scrolling sideways. */
+@media (max-width: 40rem) {
+  table.results.stack, table.results.stack tbody { display: block; }
+  table.results.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* kept for screen readers */
+  table.results.stack tr { display: block; margin: 0 0 .7rem; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg2); }
+  table.results.stack th[scope=row] { display: block; padding: 0 0 .4rem; border: 0; text-align: left; font-weight: 700; color: var(--fg); white-space: normal; }
+  table.results.stack td { display: block; padding: .25rem 0; border: 0; text-align: left; white-space: normal; font-size: .85rem; }
+  table.results.stack td::before { content: attr(data-label); display: block; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+}
+
+/* ---- text areas, code blocks and result lines (JsonParser page) ---- */
+label.block { display: flex; flex-direction: column; gap: .35rem; margin: .6rem 0; font-size: .85rem; color: var(--muted); }
+textarea.code, label.block input[type=text] { width: 100%; box-sizing: border-box; padding: .7rem; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font: .85rem/1.45 var(--mono); }
+textarea.code { min-height: 11rem; resize: vertical; tab-size: 2; }
+pre.code { margin: .6rem 0; padding: .7rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg2); font: .8rem/1.45 var(--mono); overflow: auto; max-height: 22rem; white-space: pre; }
+pre.code .caret { color: var(--danger); font-weight: 700; }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .8rem 0 .2rem; }
+.chip.ok { color: var(--ok, #3ddc84); border-color: var(--ok, #3ddc84); background: color-mix(in srgb, var(--ok, #3ddc84) 10%, var(--card)); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: .25rem .8rem; margin: .6rem 0; font-size: .85rem; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }

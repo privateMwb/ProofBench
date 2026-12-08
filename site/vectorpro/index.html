@@ -29,33 +29,39 @@
     <section class="panel" aria-labelledby="try">
       <h2 id="try">1 · Try it</h2>
       <p class="note">Each cell is a slot of the vector’s buffer: filled slots hold a value, dashed ones are spare capacity. When a <code>push_back</code> finds no spare slot, the vector allocates a bigger buffer by the growth ratio, moves its elements across and frees the old one. This one is an <code>ObservableVector</code>, so every change also arrives as an event.</p>
-      <div class="row">
+      <h3 class="ctl-title">Setup</h3>
+      <div class="ctl">
         <label>Growth ratio<select id="ratio">
           <option value="0" selected>2/1 (doubling)</option>
           <option value="1">3/2</option>
           <option value="2">5/4</option>
         </select></label>
         <label>Reserve (0–4096)<input id="reserve-init" type="number" min="0" max="4096" value="0"></label>
-        <button id="create" class="primary" disabled>Create / reset</button>
+        <button id="create" class="primary wide" disabled>Create / reset</button>
       </div>
-      <div class="row">
+
+      <h3 class="ctl-title">Operations</h3>
+      <div class="ctl">
         <label>Value<input id="val" type="number" value="7"></label>
         <label>Index<input id="idx" type="number" min="0" value="0"></label>
         <button id="push" disabled>push_back</button>
-        <button id="pop" disabled>pop_back</button>
         <button id="insert" disabled>insert at index</button>
+        <button id="pop" disabled>pop_back</button>
         <button id="erase" disabled>erase index</button>
         <button id="reserve" disabled>reserve</button>
         <button id="shrink" disabled>shrink_to_fit</button>
-        <button id="clear" disabled>clear</button>
+        <button id="clear" class="wide" disabled>clear</button>
       </div>
-      <div class="row">
-        <button id="alias-push" disabled>push_back(v[index])</button>
-        <button id="alias-insert" disabled>insert(begin, v[index])</button>
+
+      <h3 class="ctl-title">Aliasing: pass a reference into the vector itself</h3>
+      <div class="ctl">
+        <button id="alias-push" disabled>push_back(v[i])</button>
+        <button id="alias-insert" disabled>insert(0, v[i])</button>
       </div>
+
       <div id="slots" class="slots" aria-live="polite"></div>
       <p><span id="grew" class="chip grow" hidden></span></p>
-      <div class="stats">
+      <div class="stats tiles">
         <span>size <b id="s-size">0</b></span>
         <span>capacity <b id="s-cap">0</b></span>
         <span>ratio <b id="s-ratio">2/1</b></span>
@@ -63,8 +69,9 @@
         <span>sum via iterators <b id="s-iter">0</b></span>
       </div>
       <ul id="log" class="log" aria-label="Operation log"></ul>
-      <h3>Guided demos</h3>
-      <div class="row">
+
+      <h3 class="ctl-title">Guided demos</h3>
+      <div class="ctl three">
         <button id="demo-grow" disabled>Growth</button>
         <button id="demo-alias" disabled>Aliasing</button>
         <button id="demo-events" disabled>Events</button>
@@ -75,9 +82,9 @@
     <section class="panel" aria-labelledby="growth">
       <h2 id="growth">2 · Growth ratios compared</h2>
       <p class="note">Growth is a template parameter: <code>Vector&lt;int, std::allocator&lt;int&gt;, GrowthNum, GrowthDen&gt;</code>. This pushes the same number of values into an empty vector for each of three ratios and counts what it cost: how often it reallocated, how many elements it copied while doing so, and how much capacity is left unused at the end.</p>
-      <div class="row">
-        <label>Pushes<input id="g-n" type="number" min="10" max="1000000" value="100000"></label>
-        <button id="g-run" class="primary" disabled>Run</button>
+      <div class="ctl">
+        <label class="wide">Pushes<input id="g-n" type="number" min="10" max="1000000" value="100000"></label>
+        <button id="g-run" class="primary wide" disabled>Run</button>
       </div>
       <div id="g-out" aria-live="polite"></div>
       <p id="g-note" class="note"></p>

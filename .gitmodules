@@ -7,3 +7,6 @@
 [submodule "libs/VectorPro"]
 	path = libs/VectorPro
 	url = https://github.com/privateMwb/VectorPro
+[submodule "libs/JsonParser"]
+	path = libs/JsonParser
+	url = https://github.com/privateMwb/JsonParser

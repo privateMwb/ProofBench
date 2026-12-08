@@ -118,6 +118,21 @@ jobs:
       - name: VectorPro claim verification
         run: node tests/vectorpro.verify.test.mjs
 
+      - name: JsonParser test
+        run: node tests/jsonparser.test.mjs
+
+      - name: JsonParser differential fuzz test
+        run: node tests/jsonparser.fuzz.mjs
+
+      - name: JsonParser benchmark module test
+        run: node tests/jsonparser.bench.test.mjs
+
+      - name: JsonParser claim evaluator tests
+        run: node tests/jsonparser-claims.test.mjs
+
+      - name: JsonParser claim verification
+        run: node tests/jsonparser.verify.test.mjs
+
       - name: CI status helper test
         run: node tests/ci-status.test.mjs
 
