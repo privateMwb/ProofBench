@@ -272,3 +272,19 @@ pre.code .caret { color: var(--danger); font-weight: 700; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: .25rem .8rem; margin: .6rem 0; font-size: .85rem; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+
+/* ---- the arena bar (ArenaAllocator page) ---- */
+.arena-map { position: relative; height: 3.6rem; margin: 1rem 0 .5rem; border-radius: 12px; overflow: hidden; border: 1px dashed var(--border); background: var(--bg2); }
+.arena-used { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted) 30%, transparent) 0 4px, transparent 4px 8px); }
+.arena-blk { position: absolute; top: .35rem; bottom: .35rem; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); }
+.arena-blk.k0, .swatch.k0 { background: var(--accent); }
+.arena-blk.k1, .swatch.k1 { background: var(--accent2); }
+.arena-blk.k2, .swatch.k2 { background: color-mix(in srgb, var(--accent) 55%, var(--accent2)); }
+.arena-blk.k3, .swatch.k3 { background: color-mix(in srgb, var(--ok, #3ddc84) 70%, var(--accent2)); }
+.arena-blk.k5, .swatch.k5 { background: repeating-linear-gradient(45deg, var(--danger) 0 4px, color-mix(in srgb, var(--danger) 35%, var(--card)) 4px 8px); }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .2rem 0 .6rem; font-size: .8rem; color: var(--muted); }
+.legend-item { display: inline-flex; align-items: center; gap: .4rem; }
+.swatch { display: inline-block; width: .9rem; height: .9rem; border-radius: 3px; border: 1px solid var(--border); }
+.swatch.pad { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted) 45%, transparent) 0 3px, transparent 3px 6px); }
+.swatch.free { background: var(--bg2); }
+.ctl button small { font-weight: 500; color: var(--muted); }

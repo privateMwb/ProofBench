@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a11" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5fb" media="(prefers-color-scheme: light)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <title>ArenaAllocator · ProofBench</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site"><a class="back" href="../">← ProofBench</a><span class="badge live">live</span></header>
+  <main>
+    <h1 class="grad">ArenaAllocator</h1>
+    <p class="lead">A fixed-capacity bump-pointer arena with nested rollback frames, in-place construction and optional statistics. Running here as WebAssembly, in a Web Worker.</p>
+    <p id="status" class="note" role="status">Loading WebAssembly…</p>
+    <p id="error" class="error" role="alert"></p>
+
+    <div class="tabs" role="tablist" aria-label="ArenaAllocator sections">
+      <button class="tab" role="tab" id="tab-try" aria-controls="pane-try" aria-selected="true" data-tab="try"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Try</button>
+      <button class="tab" role="tab" id="tab-bench" aria-controls="pane-bench" aria-selected="false" data-tab="bench" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Benchmark</button>
+      <button class="tab" role="tab" id="tab-verify" aria-controls="pane-verify" aria-selected="false" data-tab="verify" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Verify</button>
+    </div>
+
+    <div class="pane" id="pane-try" role="tabpanel" aria-labelledby="tab-try">
+    <section class="panel" aria-labelledby="make">
+      <h2 id="make">1 · The arena</h2>
+      <p class="note">One buffer, allocated once. Pick its size and its base alignment (the largest alignment any request may ask for), then press New arena. The bar below is the buffer: each coloured block is something you allocated, the grey part is still free.</p>
+      <div class="ctl">
+        <label class="block">Capacity (bytes)<select id="cap" disabled>
+          <option value="256">256</option><option value="1024" selected>1,024</option><option value="4096">4,096</option><option value="65536">65,536</option></select></label>
+        <label class="block">Base alignment<select id="base" disabled>
+          <option value="16" selected>16</option><option value="64">64</option><option value="4096">4,096</option></select></label>
+        <button id="make-btn" class="primary wide" disabled>New arena</button>
+      </div>
+      <div id="map" class="arena-map" role="img" aria-label="The arena buffer"></div>
+      <div class="legend" id="legend"></div>
+      <div class="stats tiles" id="tiles" aria-live="polite"></div>
+      <div id="msg" class="note" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="alloc">
+      <h2 id="alloc">2 · Allocate</h2>
+      <p class="note"><code>allocate(size, alignment)</code> returns the next suitably aligned address, or <code>nullptr</code> when the request does not fit. There is no exception and no second buffer. Try 100 bytes at alignment 64 and watch the padding appear before the block.</p>
+      <div class="ctl">
+        <label class="block">Size (bytes)<input id="size" type="number" min="0" max="65536" value="100" inputmode="numeric"></label>
+        <label class="block">Alignment<select id="align" disabled></select></label>
+        <button id="alloc-btn" class="primary wide" disabled>allocate(size, alignment)</button>
+      </div>
+      <h3 class="ctl-title">Typed storage: create&lt;T&gt;()</h3>
+      <div class="ctl three">
+        <button id="obj-particle" disabled>Particle<br><small>8 B, align 4</small></button>
+        <button id="obj-vec4" disabled>Vec4<br><small>16 B, align 16</small></button>
+        <button id="obj-line" disabled>CacheLine<br><small>64 B, align 64</small></button>
+      </div>
+      <h3 class="ctl-title">Requests that must be refused</h3>
+      <div class="ctl">
+        <button id="huge-0" disabled>SIZE_MAX bytes</button>
+        <button id="huge-1" disabled>SIZE_MAX − 15 bytes</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="frames">
+      <h2 id="frames">3 · Frames and scopes</h2>
+      <p class="note"><code>beginFrame()</code> remembers the cursor and <code>endFrame()</code> puts it back: everything allocated in between is reclaimed at once, in constant time. Up to eight frames can be open. <code>ArenaScope</code> does the same on scope exit, including when an exception unwinds it (the second button throws on purpose and catches outside).</p>
+      <div class="ctl">
+        <button id="fr-begin" disabled>beginFrame()</button>
+        <button id="fr-end" disabled>endFrame()</button>
+        <button id="scope-ok" disabled>ArenaScope, 3 × 100 B</button>
+        <button id="scope-throw" disabled>ArenaScope that throws</button>
+        <button id="reset" class="wide" disabled>reset()</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="throwing">
+      <h2 id="throwing">4 · A constructor that throws</h2>
+      <p class="note"><code>create&lt;T&gt;()</code> reserves the storage first and constructs second. If the constructor throws, the exception reaches you and no object exists, but look at the bar and the counters: the storage that was reserved for it is still gone. This is what the Verify tab reports as <em>partial</em> for the “left unaffected” claim.</p>
+      <div class="ctl">
+        <button id="obj-bomb" class="primary wide" disabled>create&lt;Bomb&gt;() — its constructor throws</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mv">
+      <h2 id="mv">5 · Move it</h2>
+      <p class="note">The arena is move-constructed into a new object, the moved-from one is inspected, and the new one is moved back so you can carry on.</p>
+      <div class="ctl"><button id="move" class="primary wide" disabled>Move out and back</button></div>
+      <div id="move-out" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="blocks">
+      <h2 id="blocks">Blocks</h2>
+      <div class="table-scroll"><table class="results stack" id="blocks-table"></table></div>
+      <p id="blocks-note" class="note"></p>
+    </section>
+    </div>
+
+    <div class="pane" id="pane-bench" role="tabpanel" aria-labelledby="tab-bench" hidden>
+    <section class="panel" id="bench-root" aria-labelledby="bench">
+      <h2 id="bench">Benchmark it</h2>
+    </section>
+    </div>
+
+    <div class="pane" id="pane-verify" role="tabpanel" aria-labelledby="tab-verify" hidden>
+    <section class="panel" id="verify-root" aria-labelledby="verify">
+      <h2 id="verify">Verify it</h2>
+    </section>
+    <p class="note">Not covered here: the README’s portability claims (GCC, Clang, MSVC, AppleClang), the contract assertions (a violated precondition aborts the program, which a page cannot observe), the fuzzing and packaging claims, and the arena used from several threads (this page runs WebAssembly in one thread).</p>
+    </div>
+  </main>
+  <footer>Source: <a href="https://github.com/privateMwb/ArenaAllocator">privateMwb/ArenaAllocator</a>. Timings are WebAssembly in your browser, not native speed.</footer>
+  <script type="module" src="../js/tabs.js"></script>
+  <script type="module" src="../js/pwa.js"></script>
+  <script type="module" src="../js/arenaallocator.js"></script>
+  <script type="module" src="../js/arenaallocator-bench.js"></script>
+  <script type="module" src="../js/arenaallocator-verify.js"></script>
+</body>
+</html>
