@@ -76,7 +76,7 @@
 
     <section class="panel" aria-labelledby="throwing">
       <h2 id="throwing">4 · A constructor that throws</h2>
-      <p class="note"><code>create&lt;T&gt;()</code> reserves the storage first and constructs second. If the constructor throws, the exception reaches you and no object exists, but look at the bar and the counters: the storage that was reserved for it is still gone. This is what the Verify tab reports as <em>partial</em> for the “left unaffected” claim.</p>
+      <p class="note"><code>create&lt;T&gt;()</code> reserves the storage first and constructs second. If the constructor throws, the exception reaches you and no object exists, and the library gives the storage back: <code>used()</code> and the counters are exactly as they were. (Older versions kept the storage reserved; the Verify tab checks which one you have.)</p>
       <div class="ctl">
         <button id="obj-bomb" class="primary wide" disabled>create&lt;Bomb&gt;() — its constructor throws</button>
       </div>

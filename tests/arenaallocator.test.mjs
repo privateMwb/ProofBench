@@ -95,13 +95,17 @@ assert.equal(info(DEPTH), 0);
 assert.equal(info(BLOCKS), 6);
 assert.equal(stat(3), 6 + 1 + 1 + 6, 'six allocations went through the scopes');
 
-// a constructor that throws: the exception reaches the caller, no object exists, the storage stays reserved
+// a constructor that throws: the exception reaches the caller, no object exists, and create() gives the storage back,
+// so the arena is exactly as it was (cursor, statistics and block log)
 const usedBefore = info(USED);
 const allocsBefore = stat(3);
+const totalBefore = stat(0);
+const blocksBefore = info(BLOCKS);
 assert.equal(obj(4), -4);
-assert.equal(info(USED), usedBefore + 32, 'the 32 reserved bytes are not given back');
-assert.equal(stat(3), allocsBefore + 1);
-assert.deepEqual([0, 1, 2, 3, 4].map((fld) => block(info(BLOCKS) - 1, fld)).slice(1, 4), [32, 1, 5], 'logged as kind 5');
+assert.equal(info(USED), usedBefore, 'the reserved bytes are given back');
+assert.equal(stat(3), allocsBefore, 'allocations_ is restored');
+assert.equal(stat(0), totalBefore, 'totalAllocated_ is restored');
+assert.equal(info(BLOCKS), blocksBefore, 'nothing is logged for an object that was never built');
 assert.equal(alloc(16, 16) >= 0, true, 'the arena is still usable');
 
 // move out and back: source empty, destination has everything, same buffer

@@ -41,12 +41,10 @@ for (const [cap, base] of [[64, 16], [1024, 16], [1024, 64], [4096, 256], [65536
       else assert.equal(got, take(size, align, kind), `${cap}/${base} step ${step}: ${label}`);
     } else if (r < 62) {
       label = 'bomb';
-      const before = s.cur;
-      const got = obj(4);
-      const off = take(32, 1, null);
-      if (off === -1) assert.equal(got, -1, `${cap}/${base} step ${step}: ${label}`);
-      else { assert.equal(got, -4, `${cap}/${base} step ${step}: ${label}`); s.blocks.push({ offset: off, size: 32, align: 1, kind: 5, depth: s.frames.length }); }
-      assert.ok(s.cur >= before);
+      // The constructor throws and create() gives the storage back: nothing changes, whether or not it would have fit.
+      const off = up(s.cur, 1);
+      const fits = off <= cap && 32 <= cap - off;
+      assert.equal(obj(4), fits ? -4 : -1, `${cap}/${base} step ${step}: ${label}`);
     } else if (r < 76) {
       label = 'begin';
       const got = begin();
