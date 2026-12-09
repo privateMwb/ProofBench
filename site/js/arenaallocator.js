@@ -61,8 +61,8 @@ async function refresh() {
   map.setAttribute('aria-label', `Arena buffer, ${fmt(used)} of ${fmt(capacity)} bytes used, ${count} blocks`);
 
   const tile = (label, v) => el('span', {}, label, el('b', { text: fmt(v) }));
-  $('tiles').replaceChildren(tile('used()', used), tile('remaining()', remaining), tile('capacity()', capacity), tile('open frames', depth),
-    tile('totalAllocated_', total), tile('currentUsed_', current), tile('peakUsed_', peak), tile('allocations_', allocs), tile('base alignment', base));
+  $('tiles').replaceChildren(tile('used', used), tile('remaining', remaining), tile('capacity', capacity), tile('open frames', depth),
+    tile('total allocated', total), tile('current used', current), tile('peak used', peak), tile('allocations', allocs), tile('base alignment', base));
 
   const table = $('blocks-table');
   const th = (t) => el('th', { scope: 'col', text: t });
