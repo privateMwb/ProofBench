@@ -40,7 +40,7 @@ struct NewDeleteHeap {
     NewDeleteHeap(const NewDeleteHeap&) = delete;
     NewDeleteHeap& operator=(const NewDeleteHeap&) = delete;
 
-    // Alignments up to the default new alignment (16) only: that is all the workloads use.
+    // Only the alignment plain operator new guarantees (8 on WebAssembly, 16 on most desktops): all the workloads that use it ask for 8.
     std::byte* allocate(std::size_t size, std::size_t) {
         auto* p = static_cast<std::byte*>(::operator new(size));
         live_.push_back(p);

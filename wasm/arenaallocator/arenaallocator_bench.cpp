@@ -4,8 +4,9 @@
 // Workloads (all times are per allocation; setup such as constructing the arena is not timed):
 //   0  Allocate small, then reset  16-byte blocks, then free all at once      baseline: std::pmr::monotonic_buffer_resource
 //   1  Mixed sizes and alignments  1-128 bytes, alignment 1-16                 baseline: std::pmr::monotonic_buffer_resource
-//   2  Build and free              32-byte objects, all freed at the end       baseline: operator new + operator delete per object
-//   3  Scoped scratch              8 blocks of 64 bytes per scope, 1 scope per round   baseline: 8 new + 8 delete per round
+//   2  Build and free              32-byte objects (alignment 8), all freed at the end       baseline: operator new + operator delete per object
+//   3  Scoped scratch              8 blocks of 64 bytes (alignment 8) per scope, 1 scope per round   baseline: 8 new + 8 delete per round
+// Workloads 2 and 3 use alignment 8 because that is all plain operator new guarantees on WebAssembly.
 #include <emscripten/emscripten.h>
 
 #include <ArenaPro/Arena.h>
@@ -92,7 +93,7 @@ bench::SampleOut run_build_free(bool arena, int n, int passes) {
         Fast a(static_cast<std::size_t>(n) * 32, kBase);
         t0 = bench::now_ms();
         for (int pass = 0; pass < passes; ++pass) {
-            for (int i = 0; i < n; ++i) sum += touch(a.allocate(32, 16), 16, static_cast<std::uint32_t>(i));
+            for (int i = 0; i < n; ++i) sum += touch(a.allocate(32, 8), 8, static_cast<std::uint32_t>(i));
             a.reset();
         }
         t1 = bench::now_ms();
@@ -100,7 +101,7 @@ bench::SampleOut run_build_free(bool arena, int n, int passes) {
         NewDeleteHeap h(static_cast<std::size_t>(n));
         t0 = bench::now_ms();
         for (int pass = 0; pass < passes; ++pass) {
-            for (int i = 0; i < n; ++i) sum += touch(h.allocate(32, 16), 16, static_cast<std::uint32_t>(i));
+            for (int i = 0; i < n; ++i) sum += touch(h.allocate(32, 8), 8, static_cast<std::uint32_t>(i));
             h.free_all();
         }
         t1 = bench::now_ms();
@@ -119,7 +120,7 @@ bench::SampleOut run_scopes(bool arena, int rounds, int passes) {
         for (int pass = 0; pass < passes; ++pass) {
             for (int r = 0; r < rounds; ++r) {
                 ArenaPro::ArenaScope<false> scope{a};
-                for (int i = 0; i < kPerScope; ++i) sum += touch(a.allocate(64, 16), 16, static_cast<std::uint32_t>(r + i));
+                for (int i = 0; i < kPerScope; ++i) sum += touch(a.allocate(64, 8), 8, static_cast<std::uint32_t>(r + i));
             }
         }
         t1 = bench::now_ms();
@@ -128,7 +129,7 @@ bench::SampleOut run_scopes(bool arena, int rounds, int passes) {
         t0 = bench::now_ms();
         for (int pass = 0; pass < passes; ++pass) {
             for (int r = 0; r < rounds; ++r) {
-                for (int i = 0; i < kPerScope; ++i) sum += touch(h.allocate(64, 16), 16, static_cast<std::uint32_t>(r + i));
+                for (int i = 0; i < kPerScope; ++i) sum += touch(h.allocate(64, 8), 8, static_cast<std::uint32_t>(r + i));
                 h.free_all();
             }
         }

@@ -100,7 +100,9 @@ namespace {
 using AP = ArenaPro::Arena<false>;
 using AS = ArenaPro::Arena<true>;
 
-constexpr std::size_t kMaxAlign = 16; // alignof(std::max_align_t), the default base alignment
+// Base alignment given to every arena here. Not the library's default: on Emscripten alignof(std::max_align_t) is 8,
+// and the workloads ask for alignments up to 16.
+constexpr std::size_t kMaxAlign = 16;
 
 // A byte-for-byte keep-alive: stops the optimizer from discarding a result it cannot see being used.
 std::uint64_t g_sink = 0;
@@ -130,7 +132,7 @@ int heap_arena(int workload, std::uint64_t seed, std::uint64_t& ok) {
     const std::uint64_t a0 = g_allocs, f0 = g_frees;
     int fails = 0;
     {
-        Arena arena(kCap);
+        Arena arena(kCap, kMaxAlign);
         g_heap[0] = static_cast<double>(g_allocs - a0);
         g_heap[1] = static_cast<double>(g_frees - f0);
         const std::uint64_t a1 = g_allocs, f1 = g_frees;
