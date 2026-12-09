@@ -287,4 +287,4 @@ pre.code .caret { color: var(--danger); font-weight: 700; }
 .swatch { display: inline-block; width: .9rem; height: .9rem; border-radius: 3px; border: 1px solid var(--border); }
 .swatch.pad { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted) 45%, transparent) 0 3px, transparent 3px 6px); }
 .swatch.free { background: var(--bg2); }
-.ctl button small { font-weight: 500; color: var(--muted); }
+.ctl button small { display: block; margin-top: .15rem; font-size: .72rem; font-weight: 500; color: var(--muted); }
