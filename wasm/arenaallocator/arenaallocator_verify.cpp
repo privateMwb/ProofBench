@@ -105,7 +105,7 @@ using AS = ArenaPro::Arena<true>;
 constexpr std::size_t kMaxAlign = 16;
 
 // A byte-for-byte keep-alive: stops the optimizer from discarding a result it cannot see being used.
-std::uint64_t g_sink = 0;
+[[maybe_unused]] std::uint64_t g_sink = 0;
 
 // ======================================================================
 //  heap
@@ -114,7 +114,7 @@ double g_heap[8] = {};
 
 struct Particle {
     int id;
-    static inline int live = 0;
+    [[maybe_unused]] static inline int live = 0;
     explicit Particle(int i) : id{i} { ++live; }
     Particle(const Particle&) = delete;
     ~Particle() { --live; }
@@ -304,7 +304,8 @@ struct Probe {
 };
 struct alignas(256) Wide { char c[256]; };
 struct Bomb {
-    static inline int ctors = 0, dtors = 0;
+    [[maybe_unused]] static inline int ctors = 0;
+    static inline int dtors = 0;
     char pad[24];
     explicit Bomb(int) { ++ctors; throw 1; }
     ~Bomb() { ++dtors; }

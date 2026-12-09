@@ -11,10 +11,10 @@ const EXPECTED = {
   const: 'pass',
   frames: 'pass',
   stats: 'pass',
-  // 'partial' with the library as pinned: create<T>() reserves the storage before the constructor runs and does not
-  // give it back when the constructor throws, so used() and the statistics change although the README says the
-  // arena is "left unaffected". It becomes 'pass' when Arena::create() restores its cursor and statistics.
-  typed: 'partial',
+  // 'pass' once Arena::create() restores its cursor and statistics when a constructor throws. With the library before
+  // that fix it is 'partial': the storage stays reserved, so used() and the statistics change although the README says the
+  // arena is "left unaffected".
+  typed: 'pass',
   align: 'pass',
   move: 'pass',
 };
