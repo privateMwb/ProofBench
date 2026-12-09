@@ -13,6 +13,6 @@ export const LIBRARIES = [
     blurb: 'RFC 1035 packets, with compression-loop protection.' },
   { slug: 'raftcore', name: 'RaftCore', repo: 'privateMwb/RaftCore', category: 'C++ Library', status: 'soon',
     blurb: 'Raft leader election and log replication on a simulated network.' },
-  { slug: 'arenaallocator', name: 'ArenaAllocator', repo: 'privateMwb/ArenaAllocator', category: 'C++ Library', status: 'soon',
+  { slug: 'arenaallocator', name: 'ArenaAllocator', repo: 'privateMwb/ArenaAllocator', category: 'C++ Library', status: 'live',
     blurb: 'Bump-pointer arena with nested rollback frames.' },
 ];

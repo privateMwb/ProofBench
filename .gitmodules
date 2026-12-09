@@ -10,3 +10,6 @@
 [submodule "libs/JsonParser"]
 	path = libs/JsonParser
 	url = https://github.com/privateMwb/JsonParser
+[submodule "libs/ArenaAllocator"]
+	path = libs/ArenaAllocator
+	url = https://github.com/privateMwb/ArenaAllocator

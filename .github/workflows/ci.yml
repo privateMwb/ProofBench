@@ -133,6 +133,21 @@ jobs:
       - name: JsonParser claim verification
         run: node tests/jsonparser.verify.test.mjs
 
+      - name: ArenaAllocator test
+        run: node tests/arenaallocator.test.mjs
+
+      - name: ArenaAllocator differential fuzz test
+        run: node tests/arenaallocator.fuzz.mjs
+
+      - name: ArenaAllocator benchmark module test
+        run: node tests/arenaallocator.bench.test.mjs
+
+      - name: ArenaAllocator claim evaluator tests
+        run: node tests/arenaallocator-claims.test.mjs
+
+      - name: ArenaAllocator claim verification
+        run: node tests/arenaallocator.verify.test.mjs
+
       - name: CI status helper test
         run: node tests/ci-status.test.mjs
 
