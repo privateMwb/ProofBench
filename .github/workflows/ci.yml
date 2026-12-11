@@ -44,7 +44,7 @@ jobs:
         run: echo "version=$(cat .emscripten-version)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Emscripten
-        uses: mymindstorm/setup-emsdk@v16
+        uses: mymindstorm/setup-emsdk@v14
         with:
           version: ${{ steps.emv.outputs.version }}
           actions-cache-folder: emsdk-cache
@@ -147,6 +147,21 @@ jobs:
 
       - name: ArenaAllocator claim verification
         run: node tests/arenaallocator.verify.test.mjs
+
+      - name: PoolAllocator test
+        run: node tests/poolallocator.test.mjs
+
+      - name: PoolAllocator differential fuzz test
+        run: node tests/poolallocator.fuzz.mjs
+
+      - name: PoolAllocator benchmark module test
+        run: node tests/poolallocator.bench.test.mjs
+
+      - name: PoolAllocator claim evaluator tests
+        run: node tests/poolallocator-claims.test.mjs
+
+      - name: PoolAllocator claim verification
+        run: node tests/poolallocator.verify.test.mjs
 
       - name: CI status helper test
         run: node tests/ci-status.test.mjs

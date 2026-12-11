@@ -13,3 +13,6 @@
 [submodule "libs/ArenaAllocator"]
 	path = libs/ArenaAllocator
 	url = https://github.com/privateMwb/ArenaAllocator
+[submodule "libs/PoolAllocator"]
+	path = libs/PoolAllocator
+	url = https://github.com/privateMwb/PoolAllocator

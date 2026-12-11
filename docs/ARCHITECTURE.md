@@ -33,6 +33,7 @@ wasm/hashmappro/hashmappro*.cpp    →  site/wasm/hashmappro/hashmappro*.js + .w
 wasm/vectorpro/vectorpro*.cpp      →  site/wasm/vectorpro/vectorpro*.js + .wasm          create_vectorpro, _bench, _verify
 wasm/jsonparser/jsonparser*.cpp    →  site/wasm/jsonparser/jsonparser*.js + .wasm        create_jsonparser, _bench, _verify (build.conf adds the library's src/)
 wasm/arenaallocator/arenaallocator*.cpp  →  site/wasm/arenaallocator/arenaallocator*.js + .wasm  create_arenaallocator, _bench, _verify (build.conf turns on exceptions)
+wasm/poolallocator/poolallocator*.cpp  →  site/wasm/poolallocator/poolallocator*.js + .wasm  create_poolallocator, _bench, _verify (build.conf turns on exceptions)
 wasm/hello.cpp                     →  site/wasm/hello.js + .wasm                  create_hello
 ```
 

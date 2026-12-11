@@ -296,3 +296,15 @@ pre.code .caret { color: var(--danger); font-weight: 700; }
 .swatch.pad { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted) 45%, transparent) 0 3px, transparent 3px 6px); }
 .swatch.free { background: var(--bg2); }
 .ctl button small { display: block; margin-top: .15rem; font-size: .72rem; font-weight: 500; color: var(--muted); }
+
+/* ---- the block grid (PoolAllocator page) ---- */
+.pool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(1.5rem, 1fr)); gap: .25rem; margin: 1rem 0 .5rem; }
+.pool-cell { min-width: 0; height: 1.9rem; padding: 0; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); background: var(--bg2); font: 600 .62rem/1 var(--mono); color: var(--fg); }
+.pool-cell:disabled { opacity: 1; cursor: default; }
+.pool-cell.s0, .swatch.s0 { background: var(--bg2); border-style: dashed; }
+.pool-cell.s1, .swatch.s1 { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted) 45%, transparent) 0 3px, transparent 3px 6px); }
+.pool-cell.s2, .swatch.s2 { background: var(--accent); color: #fff; }
+.pool-cell.s3, .swatch.s3 { background: var(--accent2); color: #fff; }
+.pool-cell.s4, .swatch.s4 { background: color-mix(in srgb, var(--accent) 55%, var(--accent2)); color: #fff; }
+.pool-cell:not(:disabled):hover, .pool-cell:not(:disabled):focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; cursor: pointer; }
+.pool-cell.hot { box-shadow: 0 0 0 2px var(--fg); }
