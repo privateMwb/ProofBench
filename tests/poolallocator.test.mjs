@@ -8,7 +8,6 @@ const make = f('pa_create', 3), alloc = f('pa_alloc'), batch = f('pa_alloc_batch
 const free = f('pa_free', 1), freeBatch = f('pa_free_batch'), obj = f('pa_create_obj', 1), probe = f('pa_probe', 1), foreign = f('pa_free_foreign', 1);
 const reset = f('pa_reset'), move = f('pa_move'), moveRes = f('pa_move_result', 1), info = f('pa_info', 1), stat = f('pa_stat', 1), block = f('pa_block', 1);
 const [TOTAL, USED, FREE, CAP, STRIDE, BSIZE, ALIGN, VIRGIN, ONLIST, DTORS] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-const [ALLOCS_TOTAL, PEAK, ALLOCS, DEALLOCS] = [0, 1, 2, 3];
 const states = (n) => Array.from({ length: n }, (_, i) => block(i));
 
 // no pool yet
