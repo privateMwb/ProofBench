@@ -43,8 +43,8 @@
 <br>
 
 > [!NOTE]
-> **Status: in development, not yet tagged.** Five libraries are live (**LRUCache**, **HashMapPro**, **VectorPro**, **JsonParser** and **ArenaAllocator**), each with an interactive demo, a
-> benchmark and verified claims; two more are planned. The CI workflows, rulesets and Dependabot config in
+> **Status: in development, not yet tagged.** Six libraries are live (**LRUCache**, **HashMapPro**, **VectorPro**, **JsonParser**, **ArenaAllocator** and **PoolAllocator**), each with an interactive demo, a
+> benchmark and verified claims; one more is planned. The CI workflows, rulesets and Dependabot config in
 > `.github/` were added after the code and **have not run on GitHub yet**: they were checked locally, so treat the
 > first run as their first real test. See [Status](#status).
 
@@ -97,6 +97,7 @@
 | [**VectorPro**](https://github.com/privateMwb/VectorPro) | ✅ live | `std::vector`-like array with a configurable growth ratio, aliasing-safe inserts, optional events and full allocator support. |
 | [**JsonParser**](https://github.com/privateMwb/JsonParser) | ✅ live | RFC 8259 parser with an insertion-ordered object type, a nesting-depth guard, round-trip-exact number output and a typed exception hierarchy. |
 | [**ArenaAllocator**](https://github.com/privateMwb/ArenaAllocator) | ✅ live | Fixed-capacity bump-pointer arena with O(1) allocation, nested rollback frames, in-place construction and optional zero-overhead statistics. |
+| [**PoolAllocator**](https://github.com/privateMwb/PoolAllocator) | ✅ live | Fixed-size block pool with an intrusive free list, a bump-pointer watermark, O(1) allocate / deallocate / reset, batch operations, exception-safe `create<T>()` and optional zero-overhead statistics. |
 | **DnsResolver** | 🔜 planned | RFC 1035 packets, with compression-loop protection. |
 | **RaftCore** | 🔜 planned | Raft leader election and log replication on a simulated network. |
 
@@ -297,6 +298,7 @@ Then **commit the rebuilt files in `site/wasm/`** along with your change. See [D
 | `/vectorpro/` | **Try it** (a slot view with live events and a growth-ratio comparison), **Benchmark it** (against `std::vector`) and **Verify it** (the six claims above) |
 | `/jsonparser/` | **Try it** (parse with error carets, `at()` against `operator[]`, one number round trip), **Benchmark it** (against a std-only DOM written for the page) and **Verify it** (the seven claims above) |
 | `/arenaallocator/` | **Try it** (the buffer drawn as a bar, allocate, `create<T>()`, frames, `ArenaScope`, a throwing constructor, move), **Benchmark it** (against `std::pmr::monotonic_buffer_resource` and per-object `new`/`delete`) and **Verify it** (eight claims, one of them `partial`) |
+| `/poolallocator/` | **Try it** (the blocks drawn as a grid: virgin, on the free list, allocated; `allocate()`, batches, `create<T>()`, a throwing constructor, foreign pointers, move), **Benchmark it** (against a textbook `std::vector` pool and per-object `new`/`delete`) and **Verify it** (eight claims, all passing) |
 
 Plain HTML, CSS and ES modules; it follows the visitor's light or dark preference. Everything is relative-URL and static, so it works under any path.
 

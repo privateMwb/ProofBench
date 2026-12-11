@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a11" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5fb" media="(prefers-color-scheme: light)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <title>PoolAllocator · ProofBench</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site"><a class="back" href="../">← ProofBench</a><span class="badge live">live</span></header>
+  <main>
+    <h1 class="grad">PoolAllocator</h1>
+    <p class="lead">A fixed-capacity pool of equal-sized blocks with an intrusive free list, a bump-pointer watermark, batch operations and optional statistics. Running here as WebAssembly, in a Web Worker.</p>
+    <p id="status" class="note" role="status">Loading WebAssembly…</p>
+    <p id="error" class="error" role="alert"></p>
+
+    <div class="tabs" role="tablist" aria-label="PoolAllocator sections">
+      <button class="tab" role="tab" id="tab-try" aria-controls="pane-try" aria-selected="true" data-tab="try"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Try</button>
+      <button class="tab" role="tab" id="tab-bench" aria-controls="pane-bench" aria-selected="false" data-tab="bench" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Benchmark</button>
+      <button class="tab" role="tab" id="tab-verify" aria-controls="pane-verify" aria-selected="false" data-tab="verify" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Verify</button>
+    </div>
+
+    <div class="pane" id="pane-try" role="tabpanel" aria-labelledby="tab-try">
+    <section class="panel" aria-labelledby="make">
+      <h2 id="make">1 · The pool</h2>
+      <p class="note">One buffer, allocated once, cut into equal blocks. Pick the block size, the number of blocks and the alignment, then press New pool. Each square below is one block: <b>dashed</b> is virgin memory the library has never touched, <b>hatched</b> is on the free list, <b>coloured</b> is allocated. Tap an allocated block to give it back.</p>
+      <div class="ctl">
+        <label class="block">Block size (bytes)<select id="bsize" disabled>
+          <option value="16">16</option><option value="32" selected>32</option><option value="64">64</option></select></label>
+        <label class="block">Blocks<select id="count" disabled>
+          <option value="16">16</option><option value="64" selected>64</option><option value="256">256</option></select></label>
+        <label class="block">Alignment<select id="align" disabled>
+          <option value="8" selected>8</option><option value="16">16</option><option value="64">64</option></select></label>
+        <button id="make-btn" class="primary wide" disabled>New pool</button>
+      </div>
+      <div id="grid" class="pool-grid" role="group" aria-label="The blocks of the pool"></div>
+      <div class="legend" id="legend"></div>
+      <div class="stats tiles" id="tiles" aria-live="polite"></div>
+      <div id="msg" class="note" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="alloc">
+      <h2 id="alloc">2 · Allocate and free</h2>
+      <p class="note"><code>allocate()</code> takes the most recently freed block if there is one, and only otherwise the next never-used block; it returns <code>nullptr</code> when the pool is full. <code>allocateBatch(n)</code> does the same <code>n</code> times in one call and may return fewer. Free a block or two, then allocate again and watch which one comes back.</p>
+      <div class="ctl">
+        <button id="alloc-btn" class="primary" disabled>allocate()</button>
+        <button id="batch-btn" disabled>allocateBatch(8)</button>
+        <button id="fill-btn" disabled>allocateBatch(all that is left)</button>
+        <button id="freebatch-btn" disabled>deallocateBatch(every second block)</button>
+        <button id="reset" class="wide" disabled>reset()</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="typed">
+      <h2 id="typed">3 · Objects: create&lt;T&gt;()</h2>
+      <p class="note"><code>create&lt;T&gt;()</code> takes a block and constructs a <code>T</code> in it; <code>destroy()</code> runs the destructor and gives the block back. If the constructor throws, the exception reaches you and the library gives the block back first. Press the last button, then look at the grid: a block that was virgin is now on the free list.</p>
+      <div class="ctl three">
+        <button id="obj-particle" disabled><span>Particle<small>16 B, align 4</small></span></button>
+        <button id="obj-vec4" disabled><span>Vec4<small>16 B, align 16</small></span></button>
+        <button id="obj-bomb" disabled><span>Bomb<small>constructor throws</small></span></button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="foreign">
+      <h2 id="foreign">4 · Pointers that are not the pool’s</h2>
+      <p class="note"><code>owns()</code> says whether an address is the start of one of the pool’s blocks. <code>deallocate()</code> silently ignores anything else. Try each address; the second column asks <code>owns()</code>, the third gives the address to <code>deallocate()</code> and checks that nothing changed.</p>
+      <div class="ctl"><button id="probe" class="primary wide" disabled>Try them all</button></div>
+      <div id="probe-out" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="mv">
+      <h2 id="mv">5 · Move it</h2>
+      <p class="note">The pool is move-constructed into a new object, the moved-from one is inspected, and the new one is moved back so you can carry on.</p>
+      <div class="ctl"><button id="move" class="primary wide" disabled>Move out and back</button></div>
+      <div id="move-out" aria-live="polite"></div>
+    </section>
+    </div>
+
+    <div class="pane" id="pane-bench" role="tabpanel" aria-labelledby="tab-bench" hidden>
+    <section class="panel" id="bench-root" aria-labelledby="bench">
+      <h2 id="bench">Benchmark it</h2>
+    </section>
+    </div>
+
+    <div class="pane" id="pane-verify" role="tabpanel" aria-labelledby="tab-verify" hidden>
+    <section class="panel" id="verify-root" aria-labelledby="verify">
+      <h2 id="verify">Verify it</h2>
+    </section>
+    <p class="note">Not covered here: the README’s portability claims (GCC, Clang, MSVC, AppleClang), the contract assertions (a violated precondition aborts the program, which a page cannot observe), the fuzzing, coverage and packaging claims, and the pool used from several threads (this page runs WebAssembly in one thread; the pool is not thread-safe).</p>
+    </div>
+  </main>
+  <footer>Source: <a href="https://github.com/privateMwb/PoolAllocator">privateMwb/PoolAllocator</a>. Timings are WebAssembly in your browser, not native speed.</footer>
+  <script type="module" src="../js/tabs.js"></script>
+  <script type="module" src="../js/pwa.js"></script>
+  <script type="module" src="../js/poolallocator.js"></script>
+  <script type="module" src="../js/poolallocator-bench.js"></script>
+  <script type="module" src="../js/poolallocator-verify.js"></script>
+</body>
+</html>

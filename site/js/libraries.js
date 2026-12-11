@@ -15,4 +15,6 @@ export const LIBRARIES = [
     blurb: 'Raft leader election and log replication on a simulated network.' },
   { slug: 'arenaallocator', name: 'ArenaAllocator', repo: 'privateMwb/ArenaAllocator', category: 'C++ Library', status: 'live',
     blurb: 'Bump-pointer arena with nested rollback frames.' },
+  { slug: 'poolallocator', name: 'PoolAllocator', repo: 'privateMwb/PoolAllocator', category: 'C++ Library', status: 'live',
+    blurb: 'Fixed-size block pool with an intrusive free list and O(1) reset.' },
 ];
